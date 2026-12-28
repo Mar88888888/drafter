@@ -1,0 +1,30 @@
+id: FTR-ROOM-2
+intent: INT-ROOM
+title: Join a room
+status: draft
+statements:
+  - id: FTR-ROOM-2-S1
+    text: The system must let a second player join a room through its link.
+    test_cases:
+      - id: FTR-ROOM-2-S1-T1
+        given: A room contains only its creator
+        when: Another player joins through the room's link
+        then: The room contains both players
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S2
+    text: The system must reject a third player who tries to join a room.
+    test_cases:
+      - id: FTR-ROOM-2-S2-T1
+        given: A room contains two players
+        when: A third player tries to join through the room's link
+        then: The attempt is rejected and the room still contains the same two players
+        verify:
+          - type: test
+considerations:
+  - id: FTR-ROOM-2-C1
+    kind: question
+    text: How does a player get back into the room after a page reload or on another device?
+  - id: FTR-ROOM-2-C2
+    kind: question
+    text: What happens to the room when a player leaves for good?

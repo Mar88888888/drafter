@@ -1,0 +1,36 @@
+id: FTR-ROOM-1
+intent: INT-ROOM
+title: Create and share a room
+status: draft
+statements:
+  - id: FTR-ROOM-1-S1
+    text: The system must create a room when a player asks for one, with that player in it.
+    test_cases:
+      - id: FTR-ROOM-1-S1-T1
+        given: A player is not in a room
+        when: The player creates a room
+        then: A new room exists and the player is its only member
+        verify:
+          - type: test
+  - id: FTR-ROOM-1-S2
+    text: The system must give the creator a link that leads to that room and no other.
+    test_cases:
+      - id: FTR-ROOM-1-S2-T1
+        given: Two rooms have been created
+        when: Someone opens the link of the first room
+        then: The link leads to the first room
+        verify:
+          - type: test
+considerations:
+  - id: FTR-ROOM-1-C1
+    kind: question
+    text: How is a player identified, for example by a typed name, a browser session or an account?
+  - id: FTR-ROOM-1-C2
+    kind: question
+    text: When does a room, and its link, stop working?
+  - id: FTR-ROOM-1-C3
+    kind: question
+    text: Is a room for one match, or can the same two players play several matches in it?
+  - id: FTR-ROOM-1-C4
+    kind: risk
+    text: Anyone who gets the link before the friend does can take the second place in the room.
