@@ -13,6 +13,7 @@ pool.on('error', (error) => console.error(error));
 const database = drizzle(pool);
 await migrate(database, { migrationsFolder: MIGRATIONS_FOLDER });
 
-const app = await NestFactory.create(AppModule.forRoot(database));
+// Open pages hold a connection each, which would otherwise keep the API from stopping or restarting.
+const app = await NestFactory.create(AppModule.forRoot(database), { forceCloseConnections: true });
 app.enableShutdownHooks();
 await app.listen(Number(process.env['PORT'] ?? 3000));

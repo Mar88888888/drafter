@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { DATABASE, type Database } from './db/database.ts';
 import { HealthController } from './health.controller.ts';
+import { RoomFeed } from './rooms/room.feed.ts';
 import { RoomStore } from './rooms/room.store.ts';
 import { RoomsController } from './rooms/rooms.controller.ts';
 
@@ -10,7 +11,7 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [HealthController, RoomsController],
-      providers: [{ provide: DATABASE, useValue: database }, RoomStore],
+      providers: [{ provide: DATABASE, useValue: database }, RoomStore, RoomFeed],
     };
   }
 }

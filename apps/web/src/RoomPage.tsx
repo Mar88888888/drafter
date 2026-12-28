@@ -2,8 +2,7 @@ import type { RoomView } from '@drafter/domain';
 import { useCallback, useEffect, useState } from 'react';
 import { JoinRoom } from './JoinRoom.tsx';
 import { loadToken } from './token.ts';
-
-const POLL_MS = 2000;
+import { watchRoom } from './watchRoom.ts';
 
 type State = RoomView | { status: 'loading' } | { status: 'gone' };
 
@@ -29,16 +28,16 @@ export function RoomPage({ roomId }: { roomId: string }) {
     [roomId],
   );
 
-  const waiting = room.status === 'player' && room.opponent === null;
+  const isPlayer = room.status === 'player';
 
   useEffect(load, [load]);
 
-  // Until the opponent arrives, ask again, so that the creator sees them without reloading.
+  // A player's page stays connected: the server sends changes, and knows that the page is open.
   useEffect(() => {
-    if (!waiting) return;
-    const timer = setInterval(load, POLL_MS);
-    return () => clearInterval(timer);
-  }, [waiting, load]);
+    const token = loadToken(roomId);
+    if (!isPlayer || !token) return;
+    return watchRoom(roomId, token, setRoom);
+  }, [isPlayer, roomId]);
 
   switch (room.status) {
     case 'loading':
@@ -60,6 +59,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
           <p>
             {room.opponent === null ? 'Waiting for your opponent.' : `Opponent: ${room.opponent}`}
           </p>
+          {room.opponentOffline && <p>Your opponent is offline.</p>}
         </>
       );
   }

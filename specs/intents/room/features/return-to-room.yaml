@@ -1,7 +1,7 @@
 id: FTR-ROOM-3
 intent: INT-ROOM
 title: Return to a room
-status: approved
+status: implemented
 statements:
   - id: FTR-ROOM-3-S1
     text: The system must restore a player's place when their browser opens the room with its token.
