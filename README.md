@@ -25,7 +25,7 @@ pnpm dev:api   # http://localhost:3000/health
 pnpm dev:web   # http://localhost:5173
 ```
 
-`pnpm db:down` stops PostgreSQL. The API applies its migrations at startup. To change the port or password, copy `.env.example` to `.env` and set `DATABASE_URL` for the API. After changing `apps/api/src/db/schema.ts`, run `pnpm --filter @drafter/api db:generate` and commit the new migration.
+`pnpm db:down` stops PostgreSQL. The API applies its migrations at startup. To change the port or password, copy `.env.example` to `.env`. Docker Compose and `pnpm dev:api` both read it, and variables already set in your environment take priority. After changing `apps/api/src/db/schema.ts`, run `pnpm --filter @drafter/api db:generate` and commit the new migration.
 
 | Command           | What it does                                 |
 | ----------------- | -------------------------------------------- |
