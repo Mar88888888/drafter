@@ -29,6 +29,12 @@ statements:
           - type: test
           - type: model_check
             property: No sequence of actions puts more than two players in a room
+      - id: FTR-ROOM-2-S2-T2
+        given: A room contains only its creator
+        when: Two people try to join through the room's link at the same moment
+        then: Exactly one of them takes the second place and the other sees "Room is full"
+        verify:
+          - type: test
   - id: FTR-ROOM-2-S3
     text: The system must show "Room is full" to a third person who opens the link of a room with two players.
     test_cases:
@@ -145,3 +151,8 @@ considerations:
     text: >-
       Because both players may have the same nickname, a nickname alone doesn't show who is who. The app
       has to mark which player is the opponent.
+  - id: FTR-ROOM-2-C6
+    kind: decision
+    text: >-
+      The database enforces the limit of two players, so that two people who join at the same moment can't
+      both get the second place. A check in the code alone is not enough.
