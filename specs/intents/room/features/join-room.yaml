@@ -41,7 +41,7 @@ statements:
   - id: FTR-ROOM-2-S4
     text: >-
       The system must reject an attempt to join if the nickname, without spaces around it, is not 1 to 20
-      characters long.
+      Unicode code points long.
     test_cases:
       - id: FTR-ROOM-2-S4-T1
         given: A room contains only its creator
@@ -96,6 +96,28 @@ statements:
       - id: FTR-ROOM-2-S8-T2
         given: A room has been deleted
         when: Someone opens its link
+        then: They see "Room not found or expired"
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S9
+    text: >-
+      The system must show "Room is full" to someone whose attempt to join is rejected because the room
+      already has two players.
+    test_cases:
+      - id: FTR-ROOM-2-S9-T1
+        given: Someone opened the link of a room that had one player, and another person has joined since
+        when: They try to join
+        then: They see "Room is full"
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S10
+    text: >-
+      The system must show "Room not found or expired" to someone who tries to join a room that no longer
+      exists.
+    test_cases:
+      - id: FTR-ROOM-2-S10-T1
+        given: Someone opened the link of a room, and the room has been deleted since
+        when: They try to join
         then: They see "Room not found or expired"
         verify:
           - type: test
