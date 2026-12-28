@@ -112,12 +112,22 @@ describe('changes to the checks themselves', () => {
     '.github/workflows/ci.yml',
     '.claude/settings.json',
     'CLAUDE.md',
+    'eslint.config.js',
+    'vitest.config.ts',
   ])('protects %s', (path) => {
     expect(check({ ...valid, changedPaths: [path] })).toEqual([]);
     expect(check({ ...valid, changedPaths: [path, 'README.md'] }).join()).toContain('Split it');
     expect(check({ ...valid, changedPaths: [path], labels: [] }).join()).toContain('no-spec label');
     expect(check({ ...valid, changedPaths: [path], body: '' })).toHaveLength(2);
   });
+
+  it.each(['package.json', 'docs/eslint.config.js', 'apps/web/vite.config.ts'])(
+    "doesn't protect %s",
+    (path) => {
+      const problems = check({ changedPaths: [path], labels: ['no-spec'] });
+      expect(problems).toEqual([]);
+    },
+  );
 
   it('may change several protected files together', () => {
     expect(check({ ...valid, changedPaths: ['CLAUDE.md', '.claude/settings.json'] })).toEqual([]);

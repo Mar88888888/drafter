@@ -52,4 +52,5 @@ Special cases:
 - **Bug, code doesn't match the spec:** add a failing test with the test case ID, then fix the code. List the feature ID in the PR.
 - **Bug, spec wrong or silent:** propose a spec change first.
 - **No behaviour change:** no spec needed. Label the PR `no-spec` and explain why behaviour stays the same.
-- **Changes to the checks** (`packages/spec-tools`, `.github/`, `.claude/`, `CLAUDE.md`): a PR with nothing else in it, labelled `no-spec`, with a `Stricter:` and a `Looser:` line in the description.
+- **Changes to the checks** (`packages/spec-tools`, `.github/`, `.claude/`, `CLAUDE.md`, and the root `eslint.config.js` and `vitest.config.ts`): a PR with nothing else in it, labelled `no-spec`, with a `Stricter:` and a `Looser:` line in the description.
+- **Script changes in the root `package.json`:** the file isn't protected, but its scripts run the checks. Call out every script change in the PR description.
