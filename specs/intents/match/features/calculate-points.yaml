@@ -74,5 +74,5 @@ considerations:
     kind: question
     text: Does a player gain anything for a correct guess, or lose anything for a wrong one?
   - id: FTR-MATCH-2-C3
-    kind: question
-    text: Are points added up over several matches, or does each match stand alone?
+    kind: decision
+    text: Each match stands alone. One room is one match, with no running total in v1. See FTR-ROOM-1-C3.

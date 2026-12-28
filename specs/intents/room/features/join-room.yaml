@@ -1,15 +1,21 @@
 id: FTR-ROOM-2
 intent: INT-ROOM
 title: Join a room
-status: draft
+status: approved
 statements:
   - id: FTR-ROOM-2-S1
-    text: The system must let a second player join a room through its link.
+    text: The system must let a second player with a valid nickname join a room through its link.
     test_cases:
       - id: FTR-ROOM-2-S1-T1
         given: A room contains only its creator
-        when: Another player joins through the room's link
-        then: The room contains both players
+        when: Someone else joins through the room's link with the nickname "Sam"
+        then: The room contains the creator and a player with the nickname "Sam"
+        verify:
+          - type: test
+      - id: FTR-ROOM-2-S1-T2
+        given: A room contains only its creator, whose nickname is "Alex"
+        when: Someone else joins through the room's link with the nickname "Alex"
+        then: The room contains two different players, both with the nickname "Alex"
         verify:
           - type: test
   - id: FTR-ROOM-2-S2
@@ -21,10 +27,99 @@ statements:
         then: The attempt is rejected and the room still contains the same two players
         verify:
           - type: test
+          - type: model_check
+            property: No sequence of actions puts more than two players in a room
+  - id: FTR-ROOM-2-S3
+    text: The system must show "Room is full" to a third person who opens the link of a room with two players.
+    test_cases:
+      - id: FTR-ROOM-2-S3-T1
+        given: A room contains two players
+        when: A third person opens the room's link
+        then: They see "Room is full"
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S4
+    text: >-
+      The system must reject an attempt to join if the nickname, without spaces around it, is not 1 to 20
+      characters long.
+    test_cases:
+      - id: FTR-ROOM-2-S4-T1
+        given: A room contains only its creator
+        when: Someone else tries to join with a nickname of only spaces
+        then: The attempt is rejected and the room still contains only its creator
+        verify:
+          - type: test
+      - id: FTR-ROOM-2-S4-T2
+        given: A room contains only its creator
+        when: Someone else tries to join with a nickname of 21 characters
+        then: The attempt is rejected and the room still contains only its creator
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S5
+    text: The system must give the second player's browser a random secret token for that room.
+    test_cases:
+      - id: FTR-ROOM-2-S5-T1
+        given: A room contains only its creator
+        when: Someone else joins
+        then: Their browser receives a token that differs from the creator's
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S6
+    text: The system must not send a player's token to anyone else.
+    test_cases:
+      - id: FTR-ROOM-2-S6-T1
+        given: A room contains two players
+        when: The server sends one player any data
+        then: The data does not contain the opponent's token
+        verify:
+          - type: test
+          - type: model_check
+            property: In every state, nothing sent to one person contains another player's token
+  - id: FTR-ROOM-2-S7
+    text: The system must show each player the opponent's nickname.
+    test_cases:
+      - id: FTR-ROOM-2-S7-T1
+        given: The creator's nickname is "Alex"
+        when: A second player joins with the nickname "Sam"
+        then: The creator sees "Sam" as the opponent and the second player sees "Alex"
+        verify:
+          - type: test
+  - id: FTR-ROOM-2-S8
+    text: The system must show "Room not found or expired" to someone who opens the link of a room that doesn't exist.
+    test_cases:
+      - id: FTR-ROOM-2-S8-T1
+        given: No room was ever created for a link
+        when: Someone opens that link
+        then: They see "Room not found or expired"
+        verify:
+          - type: test
+      - id: FTR-ROOM-2-S8-T2
+        given: A room has been deleted
+        when: Someone opens its link
+        then: They see "Room not found or expired"
+        verify:
+          - type: test
 considerations:
   - id: FTR-ROOM-2-C1
-    kind: question
-    text: How does a player get back into the room after a page reload or on another device?
+    kind: decision
+    text: >-
+      A reload or reconnect in the same browser restores the player's place. Losing the token means losing
+      the place, so a player can't continue on another device. That is accepted for v1. See FTR-ROOM-3.
   - id: FTR-ROOM-2-C2
-    kind: question
-    text: What happens to the room when a player leaves for good?
+    kind: decision
+    text: >-
+      Closing the page doesn't free the place, and the opponent sees that the player is offline. The room
+      stays until it expires. See FTR-ROOM-3 and FTR-ROOM-4.
+  - id: FTR-ROOM-2-C3
+    kind: decision
+    text: The invite link lets in one opponent. A third person sees "Room is full".
+  - id: FTR-ROOM-2-C4
+    kind: decision
+    text: >-
+      A deleted room and a room that never existed show the same message, so nothing about a deleted room
+      has to be kept.
+  - id: FTR-ROOM-2-C5
+    kind: risk
+    text: >-
+      Because both players may have the same nickname, a nickname alone doesn't show who is who. The app
+      has to mark which player is the opponent.

@@ -1,15 +1,15 @@
 id: FTR-ROOM-1
 intent: INT-ROOM
 title: Create and share a room
-status: draft
+status: approved
 statements:
   - id: FTR-ROOM-1-S1
-    text: The system must create a room when a player asks for one, with that player in it.
+    text: The system must create a room when a player asks for one with a valid nickname, with that player in it.
     test_cases:
       - id: FTR-ROOM-1-S1-T1
-        given: A player is not in a room
-        when: The player creates a room
-        then: A new room exists and the player is its only member
+        given: Someone has entered the nickname "Alex"
+        when: They create a room
+        then: A new room exists and its only member is a player with the nickname "Alex"
         verify:
           - type: test
   - id: FTR-ROOM-1-S2
@@ -21,16 +21,53 @@ statements:
         then: The link leads to the first room
         verify:
           - type: test
+  - id: FTR-ROOM-1-S3
+    text: The system must reject a new room if the nickname, without spaces around it, is not 1 to 20 characters long.
+    test_cases:
+      - id: FTR-ROOM-1-S3-T1
+        given: Someone has entered a nickname of only spaces
+        when: They try to create a room
+        then: The attempt is rejected and no room is created
+        verify:
+          - type: test
+      - id: FTR-ROOM-1-S3-T2
+        given: Someone has entered a nickname of 21 characters
+        when: They try to create a room
+        then: The attempt is rejected and no room is created
+        verify:
+          - type: test
+      - id: FTR-ROOM-1-S3-T3
+        given: Someone has entered a nickname of 20 characters with a space before and after it
+        when: They create a room
+        then: The room is created and the nickname is stored without the spaces around it
+        verify:
+          - type: test
+  - id: FTR-ROOM-1-S4
+    text: The system must give the creator's browser a random secret token for that room.
+    test_cases:
+      - id: FTR-ROOM-1-S4-T1
+        given: Someone has entered a valid nickname
+        when: They create two rooms
+        then: Their browser receives a different token for each room
+        verify:
+          - type: test
 considerations:
   - id: FTR-ROOM-1-C1
-    kind: question
-    text: How is a player identified, for example by a typed name, a browser session or an account?
+    kind: decision
+    text: >-
+      There are no accounts. A player enters a nickname, and the server gives their browser a random
+      secret token for that room.
   - id: FTR-ROOM-1-C2
-    kind: question
-    text: When does a room, and its link, stop working?
+    kind: decision
+    text: A room, and with it its link, is deleted 24 hours after its last activity. See FTR-ROOM-4.
   - id: FTR-ROOM-1-C3
-    kind: question
-    text: Is a room for one match, or can the same two players play several matches in it?
+    kind: decision
+    text: One room is one match. There is no rematch and no running total in v1.
   - id: FTR-ROOM-1-C4
     kind: risk
     text: Anyone who gets the link before the friend does can take the second place in the room.
+  - id: FTR-ROOM-1-C5
+    kind: decision
+    text: >-
+      A nickname has 1 to 20 characters, not counting spaces around it. Both players in a room may have
+      the same nickname.
