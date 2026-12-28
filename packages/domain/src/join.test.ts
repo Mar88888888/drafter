@@ -31,9 +31,9 @@ describe('joinRoom', () => {
 
 describe('viewRoom', () => {
   it('FTR-ROOM-2-S7-T1 shows each player the other one', () => {
-    expect(viewRoom(full, 0)).toEqual({ status: 'player', opponent: 'Sam' });
-    expect(viewRoom(full, 1)).toEqual({ status: 'player', opponent: 'Alex' });
-    expect(viewRoom(alone, 0)).toEqual({ status: 'player', opponent: null });
+    expect(viewRoom(full, 0)).toMatchObject({ status: 'player', opponent: 'Sam' });
+    expect(viewRoom(full, 1)).toMatchObject({ status: 'player', opponent: 'Alex' });
+    expect(viewRoom(alone, 0)).toMatchObject({ status: 'player', opponent: null });
   });
 
   it('FTR-ROOM-2-S3-T1 tells anyone else that a room with two players is full', () => {

@@ -3,22 +3,30 @@ import {
   Body,
   ConflictException,
   Controller,
+  ForbiddenException,
   Get,
   Headers,
   Inject,
+  type MessageEvent,
   NotFoundException,
   Param,
   Post,
+  Sse,
 } from '@nestjs/common';
 import { createRoom, viewRoom, type RoomView } from '@drafter/domain';
+import { Observable } from 'rxjs';
+import { RoomFeed } from './room.feed.ts';
 import { RoomStore } from './room.store.ts';
 
 @Controller('rooms')
 export class RoomsController {
   private readonly store: RoomStore;
 
-  constructor(@Inject(RoomStore) store: RoomStore) {
+  private readonly feed: RoomFeed;
+
+  constructor(@Inject(RoomStore) store: RoomStore, @Inject(RoomFeed) feed: RoomFeed) {
     this.store = store;
+    this.feed = feed;
   }
 
   @Post()
@@ -37,6 +45,7 @@ export class RoomsController {
     if (result === 'not-found') throw new NotFoundException();
     if (result === 'room-full') throw new ConflictException('Room is full');
     if (result === 'invalid-nickname') throw new BadRequestException('Invalid nickname');
+    this.feed.publish(roomId);
     return result;
   }
 
@@ -45,9 +54,29 @@ export class RoomsController {
     @Param('roomId') roomId: string,
     @Headers('authorization') authorization?: string,
   ): Promise<{ roomId: string } & RoomView> {
-    const token = authorization?.replace(/^Bearer /, '');
-    const found = await this.store.find(roomId, token);
+    const { room, viewer } = await this.findRoom(roomId, authorization);
+    return { roomId, ...viewRoom(room, viewer, this.feed.connected(roomId)) };
+  }
+
+  /** Stays open for as long as a player's page does, and sends the room whenever it changes. */
+  @Sse(':roomId/events')
+  async events(
+    @Param('roomId') roomId: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<Observable<MessageEvent>> {
+    const { viewer } = await this.findRoom(roomId, authorization);
+    if (viewer === undefined) throw new ForbiddenException();
+    return new Observable((subscriber) =>
+      this.feed.open(roomId, {
+        seat: viewer,
+        send: (view) => subscriber.next({ data: { roomId, ...view } }),
+      }),
+    );
+  }
+
+  private async findRoom(roomId: string, authorization: string | undefined) {
+    const found = await this.store.find(roomId, authorization?.replace(/^Bearer /, ''));
     if (!found) throw new NotFoundException();
-    return { roomId, ...viewRoom(found.room, found.viewer) };
+    return found;
   }
 }

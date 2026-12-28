@@ -7,7 +7,22 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 /** A stand-in for the API with one room. Tests change `room` to move time on. */
 let room: { creator: string; second: string | null } | null;
 
+/** Sends the creator's open page the room as it is now. */
+let tellCreator = () => {};
+
 function fakeApi(path: string, init?: RequestInit) {
+  if (path.endsWith('/events')) {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        tellCreator = () => {
+          const view = { status: 'player', opponent: room?.second };
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(view)}\n\n`));
+        };
+      },
+    });
+    return Promise.resolve(new Response(body));
+  }
   if (!room) return Promise.resolve(json(404, {}));
   if (init?.method === 'POST') {
     const { nickname } = JSON.parse(init.body as string) as { nickname: string };
@@ -74,7 +89,9 @@ describe('opening the link of a room', () => {
 
     room = { creator: 'Alex', second: 'Sam' };
 
-    await screen.findByText('Opponent: Sam', {}, { timeout: 4000 });
+    tellCreator();
+
+    await screen.findByText('Opponent: Sam');
   });
 
   it('FTR-ROOM-2-S3-T1 says "Room is full" to a third person', async () => {

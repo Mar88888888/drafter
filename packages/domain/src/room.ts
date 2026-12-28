@@ -11,7 +11,9 @@ export type JoinRefusal = 'room-full' | 'invalid-nickname';
 
 /** What one person may know about a room. */
 export type RoomView =
-  { status: 'player'; opponent: string | null } | { status: 'open' } | { status: 'full' };
+  | { status: 'player'; opponent: string | null; opponentOffline: boolean }
+  | { status: 'open' }
+  | { status: 'full' };
 
 const MAX_PLAYERS = 2;
 const MAX_NICKNAME_LENGTH = 20;
@@ -38,11 +40,22 @@ export function joinRoom(room: Room, nickname: string): Room | JoinRefusal {
   return { players: [...room.players, { nickname: parsed }] };
 }
 
-/** `viewer` is the index of the player who asks, or undefined for anyone else. */
-export function viewRoom(room: Room, viewer: number | undefined): RoomView {
+/**
+ * `viewer` is the index of the player who asks, or undefined for anyone else. `connected` holds the
+ * indexes of the players who have a page of the room open.
+ */
+export function viewRoom(
+  room: Room,
+  viewer: number | undefined,
+  connected: ReadonlySet<number> = new Set(),
+): RoomView {
   if (viewer === undefined) {
     return { status: room.players.length < MAX_PLAYERS ? 'open' : 'full' };
   }
-  const opponent = room.players.find((_, index) => index !== viewer);
-  return { status: 'player', opponent: opponent?.nickname ?? null };
+  const index = room.players.findIndex((_, other) => other !== viewer);
+  return {
+    status: 'player',
+    opponent: room.players[index]?.nickname ?? null,
+    opponentOffline: index !== -1 && !connected.has(index),
+  };
 }
