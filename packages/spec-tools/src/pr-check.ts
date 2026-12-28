@@ -21,8 +21,10 @@ const NO_SPEC = 'no-spec';
 
 const isSpec = (path: string): boolean => path.startsWith('specs/');
 const isProductCode = (path: string): boolean => /^(apps|packages\/domain)\//.test(path);
+const PROTECTED_FOLDERS = ['packages/spec-tools/', '.github/', '.claude/'];
+const PROTECTED_FILES = ['CLAUDE.md', 'eslint.config.js', 'vitest.config.ts'];
 const isProtected = (path: string): boolean =>
-  /^(packages\/spec-tools|\.github|\.claude)\//.test(path) || path === 'CLAUDE.md';
+  PROTECTED_FILES.includes(path) || PROTECTED_FOLDERS.some((folder) => path.startsWith(folder));
 
 /** Every rule of the PR check. Returns one message per broken rule. */
 export function checkPullRequest(pr: PullRequest): string[] {
@@ -63,7 +65,7 @@ export function checkPullRequest(pr: PullRequest): string[] {
   if (protectedPaths.length > 0) {
     if (protectedPaths.length < pr.changedPaths.length) {
       problems.push(
-        `This PR changes the checks themselves (${protectedPaths.join(', ')}) and other files. Split it: packages/spec-tools, .github, .claude and CLAUDE.md need their own PR.`,
+        `This PR changes the checks themselves (${protectedPaths.join(', ')}) and other files. Split it: ${[...PROTECTED_FOLDERS, ...PROTECTED_FILES].join(', ')} need their own PR.`,
       );
     }
     if (!hasNoSpecLabel) {

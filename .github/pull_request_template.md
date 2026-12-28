@@ -15,7 +15,9 @@
 
 - **Why behaviour stays the same:**
 
-<!-- Also needed when the PR changes packages/spec-tools, .github, .claude or CLAUDE.md: -->
+<!-- If the PR changes scripts in the root package.json, list each change here. -->
+
+<!-- Also needed when the PR changes packages/spec-tools, .github, .claude, CLAUDE.md, or the root eslint.config.js or vitest.config.ts: -->
 
 - **Stricter:**
 - **Looser:**
