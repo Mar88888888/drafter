@@ -1,0 +1,65 @@
+id: FTR-ROOM-4
+intent: INT-ROOM
+title: Delete inactive rooms
+status: approved
+statements:
+  - id: FTR-ROOM-4-S1
+    text: The system must delete a room and everything stored for it 24 hours after its last activity.
+    test_cases:
+      - id: FTR-ROOM-4-S1-T1
+        given: A room's last activity was 24 hours ago
+        when: Someone opens its link
+        then: The room no longer exists and nothing stored for it is left
+        verify:
+          - type: test
+      - id: FTR-ROOM-4-S1-T2
+        given: A room's last activity was 23 hours and 59 minutes ago
+        when: One of its players opens it
+        then: The room still exists
+        verify:
+          - type: test
+  - id: FTR-ROOM-4-S2
+    text: The system must count every game action of a player in the room as activity.
+    test_cases:
+      - id: FTR-ROOM-4-S2-T1
+        given: A room was created 23 hours ago and nothing has happened since
+        when: A second player joins, and 23 more hours pass
+        then: The room still exists
+        verify:
+          - type: test
+  - id: FTR-ROOM-4-S3
+    text: The system must count a player opening or reloading the room as activity.
+    test_cases:
+      - id: FTR-ROOM-4-S3-T1
+        given: A room's last activity was 23 hours ago
+        when: One of its players reloads the page, and 23 more hours pass
+        then: The room still exists
+        verify:
+          - type: test
+  - id: FTR-ROOM-4-S4
+    text: The system must not count a page that is only left open as activity.
+    test_cases:
+      - id: FTR-ROOM-4-S4-T1
+        given: A player has the room open and does nothing
+        when: 24 hours pass since the last activity
+        then: The room is deleted
+        verify:
+          - type: test
+  - id: FTR-ROOM-4-S5
+    text: The system must not count someone who is not a player in the room opening its link as activity.
+    test_cases:
+      - id: FTR-ROOM-4-S5-T1
+        given: A room with two players had its last activity 23 hours ago
+        when: A third person opens its link, and 1 more hour passes
+        then: The room is deleted
+        verify:
+          - type: test
+considerations:
+  - id: FTR-ROOM-4-C1
+    kind: decision
+    text: >-
+      Activity is any game action, such as creating, joining, picking or guessing, and a player opening or
+      reloading the room. A page left open doesn't count, so a forgotten tab can't keep a room alive.
+  - id: FTR-ROOM-4-C2
+    kind: risk
+    text: Players who wait more than 24 hours between the draft and entering the result lose the room and its rules.

@@ -1,0 +1,74 @@
+id: FTR-ROOM-3
+intent: INT-ROOM
+title: Return to a room
+status: approved
+statements:
+  - id: FTR-ROOM-3-S1
+    text: The system must restore a player's place when their browser opens the room with its token.
+    test_cases:
+      - id: FTR-ROOM-3-S1-T1
+        given: A room contains two players
+        when: One of them reloads the page
+        then: They are the same player as before and the room still contains the same two players
+        verify:
+          - type: test
+      - id: FTR-ROOM-3-S1-T2
+        given: A room contains only its creator
+        when: The creator opens the invite link in the same browser
+        then: They are back in their own place and the second place is still free
+        verify:
+          - type: test
+  - id: FTR-ROOM-3-S2
+    text: The system must not restore a place without the token of a player in that room.
+    test_cases:
+      - id: FTR-ROOM-3-S2-T1
+        given: A room contains two players and one of them has lost their token
+        when: That player opens the room's link
+        then: They don't get their place back and see "Room is full"
+        verify:
+          - type: test
+      - id: FTR-ROOM-3-S2-T2
+        given: A browser has a token for one room only
+        when: It opens another room that has two players with that token
+        then: It doesn't get a place in the other room
+        verify:
+          - type: test
+  - id: FTR-ROOM-3-S3
+    text: The system must keep a player's place when they close the page.
+    test_cases:
+      - id: FTR-ROOM-3-S3-T1
+        given: A room contains two players and one of them has closed the page
+        when: A third player tries to join through the room's link
+        then: The attempt is rejected and the room still contains the same two players
+        verify:
+          - type: test
+  - id: FTR-ROOM-3-S4
+    text: The system must show a player that the opponent is offline while the opponent has no page of the room open.
+    test_cases:
+      - id: FTR-ROOM-3-S4-T1
+        given: Both players have the room open
+        when: The opponent closes their only page of the room
+        then: The player sees that the opponent is offline
+        verify:
+          - type: test
+      - id: FTR-ROOM-3-S4-T2
+        given: The player sees that the opponent is offline
+        when: The opponent opens the room again in the same browser
+        then: The player no longer sees the opponent as offline
+        verify:
+          - type: test
+      - id: FTR-ROOM-3-S4-T3
+        given: The opponent has the room open in two tabs of the same browser
+        when: The opponent closes one of them
+        then: The player does not see the opponent as offline
+        verify:
+          - type: test
+considerations:
+  - id: FTR-ROOM-3-C1
+    kind: tradeoff
+    text: >-
+      Without accounts there is nothing to log in to, but clearing the browser's data or changing device
+      loses the place. The match then can't be finished in that room.
+  - id: FTR-ROOM-3-C2
+    kind: risk
+    text: Anyone who copies a player's token can act as that player in the room.
