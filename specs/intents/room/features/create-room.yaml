@@ -1,7 +1,7 @@
 id: FTR-ROOM-1
 intent: INT-ROOM
 title: Create and share a room
-status: implemented
+status: approved
 statements:
   - id: FTR-ROOM-1-S1
     text: The system must create a room when a player asks for one with a valid nickname, with that player in it.
@@ -22,7 +22,7 @@ statements:
         verify:
           - type: test
   - id: FTR-ROOM-1-S3
-    text: The system must reject a new room if the nickname, without spaces around it, is not 1 to 20 characters long.
+    text: The system must reject a new room if the nickname, without spaces around it, is not 1 to 20 Unicode code points long.
     test_cases:
       - id: FTR-ROOM-1-S3-T1
         given: Someone has entered a nickname of only spaces
@@ -42,6 +42,18 @@ statements:
         then: The room is created and the nickname is stored without the spaces around it
         verify:
           - type: test
+      - id: FTR-ROOM-1-S3-T4
+        given: Someone has entered a nickname of 20 "🏆" emoji, each one code point
+        when: They create a room
+        then: The room is created with that nickname
+        verify:
+          - type: test
+      - id: FTR-ROOM-1-S3-T5
+        given: Someone has entered a nickname of 21 "🏆" emoji
+        when: They try to create a room
+        then: The attempt is rejected and no room is created
+        verify:
+          - type: test
   - id: FTR-ROOM-1-S4
     text: The system must give the creator's browser a random secret token for that room.
     test_cases:
@@ -49,6 +61,24 @@ statements:
         given: Someone has entered a valid nickname
         when: They create two rooms
         then: Their browser receives a different token for each room
+        verify:
+          - type: test
+  - id: FTR-ROOM-1-S5
+    text: The system must give each room an ID made only of the letters a to z and A to Z and the digits 0 to 9.
+    test_cases:
+      - id: FTR-ROOM-1-S5-T1
+        given: No rooms exist
+        when: 100 rooms are created
+        then: Every room ID contains only those letters and digits
+        verify:
+          - type: test
+  - id: FTR-ROOM-1-S6
+    text: The system must choose each room ID at random from at least 2^128 possible IDs.
+    test_cases:
+      - id: FTR-ROOM-1-S6-T1
+        given: No rooms exist
+        when: 100 rooms are created
+        then: Every room ID is different and at least 22 characters long
         verify:
           - type: test
 considerations:
@@ -69,5 +99,11 @@ considerations:
   - id: FTR-ROOM-1-C5
     kind: decision
     text: >-
-      A nickname has 1 to 20 characters, not counting spaces around it. Both players in a room may have
-      the same nickname.
+      A nickname has 1 to 20 Unicode code points, not counting spaces around it. An emoji made of several
+      code points, such as a flag, counts as more than one. Both players in a room may have the same
+      nickname.
+  - id: FTR-ROOM-1-C6
+    kind: decision
+    text: >-
+      Room IDs contain only letters and digits, so that chat apps don't break invite links. They stay at
+      least as hard to guess as 16 random bytes, which takes 22 or more such characters.
