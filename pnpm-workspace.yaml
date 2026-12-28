@@ -3,3 +3,7 @@ packages:
   - packages/*
 
 engineStrict: true
+
+# drizzle-kit brings in esbuild, which runs without its install script.
+allowBuilds:
+  esbuild: false

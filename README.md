@@ -12,7 +12,7 @@ A web game for two friends who play EA FC Ultimate Team. You draft squad **rules
 8. Both tasks are revealed, and you confirm or dispute each other's claim.
 9. A win gives 3 points and a draw 1 each. A completed task gives 1 to 3 points, unless your opponent guessed it.
 
-**Status:** only the project setup and draft specs exist. No game features are implemented yet.
+**Status:** a player can create a room and get its link. Nothing else in the game is implemented yet.
 
 ## Getting started
 
@@ -20,11 +20,12 @@ You need Node 26 (see `.nvmrc`), pnpm 12 and Docker.
 
 ```sh
 pnpm install
+pnpm db:up     # PostgreSQL in Docker, needed by the API
 pnpm dev:api   # http://localhost:3000/health
 pnpm dev:web   # http://localhost:5173
 ```
 
-`pnpm db:up` starts PostgreSQL and `pnpm db:down` stops it. The API doesn't use it yet. To change the port or password, copy `.env.example` to `.env`.
+`pnpm db:down` stops PostgreSQL. The API applies its migrations at startup. To change the port or password, copy `.env.example` to `.env` and set `DATABASE_URL` for the API. After changing `apps/api/src/db/schema.ts`, run `pnpm --filter @drafter/api db:generate` and commit the new migration.
 
 | Command           | What it does                                 |
 | ----------------- | -------------------------------------------- |
