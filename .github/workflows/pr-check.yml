@@ -1,0 +1,41 @@
+name: PR check
+
+on:
+  pull_request:
+    # Also when the description, base branch or labels change, because the check reads them.
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-check:
+    name: pr-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Runs the check from the base branch, so a PR can't loosen the check that judges it.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+      - run: git fetch origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node packages/spec-tools/src/cli.ts pr
+        env:
+          MAIN_REF: HEAD
+          HEAD_REF: refs/remotes/pr/head
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
