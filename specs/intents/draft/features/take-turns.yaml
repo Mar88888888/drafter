@@ -1,0 +1,68 @@
+id: FTR-DRAFT-1
+intent: INT-DRAFT
+title: Take turns picking rule cards
+status: draft
+statements:
+  - id: FTR-DRAFT-1-S1
+    text: The system must reject a pick from the player whose turn it is not.
+    test_cases:
+      - id: FTR-DRAFT-1-S1-T1
+        given: It is player A's turn
+        when: Player B picks a card
+        then: The pick is rejected and the draft state is unchanged
+        verify:
+          - type: test
+          - type: model_check
+            property: No sequence of actions lets a player pick out of turn
+  - id: FTR-DRAFT-1-S2
+    text: The system must pass the turn to the opponent once the active player has kept or forced a card.
+    test_cases:
+      - id: FTR-DRAFT-1-S2-T1
+        given: It is player A's turn and both players have fewer than 10 rules
+        when: Player A picks a card and keeps it
+        then: It is player B's turn
+        verify:
+          - type: test
+      - id: FTR-DRAFT-1-S2-T2
+        given: It is player A's turn and both players have fewer than 10 rules
+        when: Player A picks a card and forces it on player B
+        then: It is player B's turn
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S3
+    text: The system must reject every pick until both players are in the room.
+    test_cases:
+      - id: FTR-DRAFT-1-S3-T1
+        given: A room contains only its creator
+        when: The creator tries to pick a card
+        then: The pick is rejected
+        verify:
+          - type: test
+considerations:
+  - id: FTR-DRAFT-1-C1
+    kind: question
+    text: What happens when a player disconnects during their turn?
+  - id: FTR-DRAFT-1-C2
+    kind: question
+    text: Who takes the first turn?
+  - id: FTR-DRAFT-1-C3
+    kind: question
+    text: Is there a time limit for a turn, and what happens when it runs out?
+  - id: FTR-DRAFT-1-C4
+    kind: question
+    text: >-
+      Does a player who already has 11 rules still take turns? They could only force cards. If they
+      don't, the opponent picks several times in a row.
+  - id: FTR-DRAFT-1-C5
+    kind: question
+    text: Does the draft start by itself when the second player joins, or must the players start it?
+diagrams:
+  - id: FTR-DRAFT-1-D1
+    title: Draft states
+    explains: [FTR-DRAFT-1-S3]
+    mermaid: |
+      stateDiagram-v2
+        [*] --> WaitingForOpponent
+        WaitingForOpponent --> Drafting
+        Drafting --> Completed
+        Completed --> [*]

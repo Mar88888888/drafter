@@ -1,0 +1,55 @@
+id: FTR-DRAFT-2
+intent: INT-DRAFT
+title: Deal five rule cards
+status: draft
+statements:
+  - id: FTR-DRAFT-2-S1
+    text: The system must show the active player five rule cards on each turn.
+    test_cases:
+      - id: FTR-DRAFT-2-S1-T1
+        given: The draft is in progress
+        when: A player's turn starts
+        then: That player sees five rule cards
+        verify:
+          - type: test
+  - id: FTR-DRAFT-2-S2
+    text: The system must reject a pick of a card that is not among the five shown this turn.
+    test_cases:
+      - id: FTR-DRAFT-2-S2-T1
+        given: It is player A's turn and five cards are shown
+        when: Player A picks a card that is not one of the five
+        then: The pick is rejected and the draft state is unchanged
+        verify:
+          - type: test
+  - id: FTR-DRAFT-2-S3
+    text: The system must let the active player take only one card per turn.
+    test_cases:
+      - id: FTR-DRAFT-2-S3-T1
+        given: Player A has taken one of the five cards this turn
+        when: Player A tries to take another of the five
+        then: The second card is rejected
+        verify:
+          - type: test
+considerations:
+  - id: FTR-DRAFT-2-C1
+    kind: question
+    text: >-
+      Can the 11 rules always form a valid squad, for example with exactly one goalkeeper? If so, what
+      guarantees it when cards are dealt and forced?
+  - id: FTR-DRAFT-2-C2
+    kind: question
+    text: What if a player owns no card that matches a rule?
+  - id: FTR-DRAFT-2-C3
+    kind: question
+    text: >-
+      Which rule cards exist? The known examples combine a league or quality with a position and a
+      rating limit, such as "LaLiga winger, max 84" and "silver centre-back".
+  - id: FTR-DRAFT-2-C4
+    kind: question
+    text: What happens to the four cards that are not taken, and can the same rule appear twice in a draft?
+  - id: FTR-DRAFT-2-C5
+    kind: question
+    text: Does the opponent see the five cards, or only the one that was taken?
+  - id: FTR-DRAFT-2-C6
+    kind: risk
+    text: Rules that name leagues or ratings go out of date when EA FC changes its cards.
