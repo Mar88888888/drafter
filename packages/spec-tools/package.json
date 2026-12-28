@@ -1,0 +1,10 @@
+{
+  "name": "@drafter/spec-tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "//": "Dependencies (typescript, yaml, zod) are in the root package.json. A PR that changes this folder may not change pnpm-lock.yaml, so dependencies listed here could never be updated.",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
