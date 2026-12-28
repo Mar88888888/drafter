@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "dev": "pnpm build && node --watch-path=src --watch dist/main.js",
+    "dev": "pnpm build && pnpm run --parallel \"/^dev:.+/\"",
+    "dev:build": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "dev:serve": "node --watch dist/main.js",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit"
   },
