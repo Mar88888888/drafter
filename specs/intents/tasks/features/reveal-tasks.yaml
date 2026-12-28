@@ -1,0 +1,51 @@
+id: FTR-TASK-5
+intent: INT-TASK
+title: Reveal the tasks and confirm or dispute the claims
+status: draft
+statements:
+  - id: FTR-TASK-5-S1
+    text: The system must reveal both tasks and both claims together once both guesses are in.
+    test_cases:
+      - id: FTR-TASK-5-S1-T1
+        given: Player A has guessed and player B has not
+        when: Player B guesses
+        then: Both players see both tasks and both claims
+        verify:
+          - type: test
+      - id: FTR-TASK-5-S1-T2
+        given: Neither player has guessed
+        when: Player A guesses
+        then: Neither player sees the opponent's task or claim
+        verify:
+          - type: test
+  - id: FTR-TASK-5-S2
+    text: The system must let each player confirm or dispute the opponent's claim after the reveal.
+    test_cases:
+      - id: FTR-TASK-5-S2-T1
+        given: The tasks and claims have been revealed
+        when: Player A confirms player B's claim
+        then: Player B's claim is confirmed
+        verify:
+          - type: test
+      - id: FTR-TASK-5-S2-T2
+        given: The tasks and claims have been revealed
+        when: Player A disputes player B's claim
+        then: Player B's claim is disputed
+        verify:
+          - type: test
+  - id: FTR-TASK-5-S3
+    text: The system must reject a confirmation or dispute of a claim before the reveal.
+    test_cases:
+      - id: FTR-TASK-5-S3-T1
+        given: The tasks and claims have not been revealed
+        when: Player A tries to confirm or dispute player B's claim
+        then: The attempt is rejected
+        verify:
+          - type: test
+considerations:
+  - id: FTR-TASK-5-C1
+    kind: question
+    text: What happens when a player disputes the opponent's claim?
+  - id: FTR-TASK-5-C2
+    kind: question
+    text: What happens if a player never confirms or disputes the claim?

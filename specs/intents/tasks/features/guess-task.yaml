@@ -1,0 +1,52 @@
+id: FTR-TASK-4
+intent: INT-TASK
+title: Guess the opponent's task
+status: draft
+statements:
+  - id: FTR-TASK-4-S1
+    text: The system must accept only one guess from each player.
+    test_cases:
+      - id: FTR-TASK-4-S1-T1
+        given: Guessing has started and player A has not guessed
+        when: Player A guesses player B's task
+        then: The guess is recorded
+        verify:
+          - type: test
+      - id: FTR-TASK-4-S1-T2
+        given: Player A has already guessed
+        when: Player A guesses again
+        then: The second guess is rejected and the first one is unchanged
+        verify:
+          - type: test
+  - id: FTR-TASK-4-S2
+    text: The system must treat a guess as correct only if it names the task the opponent kept.
+    test_cases:
+      - id: FTR-TASK-4-S2-T1
+        given: Player B has kept a task
+        when: Player A guesses that task
+        then: The guess is correct
+        verify:
+          - type: test
+      - id: FTR-TASK-4-S2-T2
+        given: Player B was dealt three tasks and has kept one
+        when: Player A guesses one of the two that player B didn't keep
+        then: The guess is wrong
+        verify:
+          - type: test
+considerations:
+  - id: FTR-TASK-4-C1
+    kind: question
+    text: >-
+      How does a player guess, by choosing from a list of all tasks or by typing? If they type, who
+      decides whether the guess is correct?
+  - id: FTR-TASK-4-C2
+    kind: question
+    text: Can a player skip the guess, and what happens if they never make one?
+  - id: FTR-TASK-4-C3
+    kind: question
+    text: Does a player learn whether the guess was correct at once, or only at the reveal?
+  - id: FTR-TASK-4-C4
+    kind: tradeoff
+    text: >-
+      A list makes checking a guess exact, but a short list makes a lucky guess likely. Typing is harder
+      to guess by luck, but someone has to judge the answer.

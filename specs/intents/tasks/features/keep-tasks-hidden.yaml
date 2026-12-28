@@ -1,0 +1,59 @@
+id: FTR-TASK-2
+intent: INT-TASK
+title: Keep tasks hidden until the reveal
+status: draft
+statements:
+  - id: FTR-TASK-2-S1
+    text: The system must not send a player the opponent's task before the reveal.
+    test_cases:
+      - id: FTR-TASK-2-S1-T1
+        given: Player B has kept a task and the reveal has not happened
+        when: The server sends player A any data
+        then: The data does not contain player B's task
+        verify:
+          - type: test
+          - type: model_check
+            property: In every state before the reveal, nothing sent to a player contains the opponent's task
+  - id: FTR-TASK-2-S2
+    text: The system must not send a player the three tasks the opponent was dealt before the reveal.
+    test_cases:
+      - id: FTR-TASK-2-S2-T1
+        given: Player B has been dealt three tasks and the reveal has not happened
+        when: The server sends player A any data
+        then: The data contains none of the tasks as player B's options
+        verify:
+          - type: test
+          - type: model_check
+            property: In every state before the reveal, nothing sent to a player contains the opponent's dealt tasks
+  - id: FTR-TASK-2-S3
+    text: The system must not send a player the opponent's claim before the reveal.
+    test_cases:
+      - id: FTR-TASK-2-S3-T1
+        given: Player B has marked their task as completed and the reveal has not happened
+        when: The server sends player A any data
+        then: The data does not say whether player B marked the task as completed or not completed
+        verify:
+          - type: test
+          - type: model_check
+            property: In every state before the reveal, nothing sent to a player contains the opponent's claim
+  - id: FTR-TASK-2-S4
+    text: The system must tell a player that the opponent has a task once the opponent has kept one.
+    test_cases:
+      - id: FTR-TASK-2-S4-T1
+        given: Player B has been dealt three tasks
+        when: Player B keeps one of them
+        then: Player A is told that player B has a task
+        verify:
+          - type: test
+considerations:
+  - id: FTR-TASK-2-C1
+    kind: question
+    text: Are the two tasks a player didn't keep ever shown to the opponent, for example at the reveal?
+  - id: FTR-TASK-2-C2
+    kind: question
+    text: May the opponent learn the difficulty of the task before the reveal?
+  - id: FTR-TASK-2-C3
+    kind: risk
+    text: >-
+      Hiding a task only in the web page is not enough, because a player can read everything the server
+      sends in the browser's developer tools.

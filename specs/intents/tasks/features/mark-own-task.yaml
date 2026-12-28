@@ -1,0 +1,75 @@
+id: FTR-TASK-3
+intent: INT-TASK
+title: Privately mark your own task
+status: draft
+statements:
+  - id: FTR-TASK-3-S1
+    text: The system must let each player mark their own task as completed or not completed.
+    test_cases:
+      - id: FTR-TASK-3-S1-T1
+        given: Both players have confirmed the score
+        when: A player marks their task as completed
+        then: The player's claim is "completed"
+        verify:
+          - type: test
+      - id: FTR-TASK-3-S1-T2
+        given: Both players have confirmed the score
+        when: A player marks their task as not completed
+        then: The player's claim is "not completed"
+        verify:
+          - type: test
+  - id: FTR-TASK-3-S2
+    text: The system must reject a claim until both players have confirmed the score.
+    test_cases:
+      - id: FTR-TASK-3-S2-T1
+        given: Only one player has confirmed the score
+        when: A player tries to mark their task
+        then: The claim is rejected
+        verify:
+          - type: test
+  - id: FTR-TASK-3-S3
+    text: The system must reject every guess until both players have marked their own task.
+    test_cases:
+      - id: FTR-TASK-3-S3-T1
+        given: Player A has marked their task and player B has not
+        when: Player A tries to guess player B's task
+        then: The guess is rejected
+        verify:
+          - type: test
+  - id: FTR-TASK-3-S4
+    text: The system must reject a change to a claim once guessing has started.
+    test_cases:
+      - id: FTR-TASK-3-S4-T1
+        given: Both players have marked their task and guessing has started
+        when: A player tries to change their claim
+        then: The change is rejected and the claim is unchanged
+        verify:
+          - type: test
+considerations:
+  - id: FTR-TASK-3-C1
+    kind: decision
+    text: >-
+      Opponents can't confirm a task they aren't allowed to see, so the steps after the match are, in
+      this order. (a) Players enter the score and both confirm it. (b) Each player privately marks their
+      own task as completed or not, which locks before guessing starts and stays hidden from the
+      opponent. (c) Each player makes one guess at the opponent's task. (d) Both tasks and claims are
+      revealed together, after both guesses are in. (e) Each player confirms or disputes the opponent's
+      claim. (f) Points are calculated with the existing scoring rules.
+  - id: FTR-TASK-3-C2
+    kind: question
+    text: Can a player change their claim before guessing starts?
+  - id: FTR-TASK-3-C3
+    kind: question
+    text: What happens if a player never marks their task?
+diagrams:
+  - id: FTR-TASK-3-D1
+    title: Steps after the match
+    explains: [FTR-TASK-3-S2, FTR-TASK-3-S3, FTR-TASK-3-S4]
+    mermaid: |
+      stateDiagram-v2
+        [*] --> ConfirmingScore
+        ConfirmingScore --> MarkingTasks: both confirmed the score
+        MarkingTasks --> Guessing: both claims locked
+        Guessing --> Revealed: both guesses in
+        Revealed --> Finished: both claims confirmed or disputed
+        Finished --> [*]

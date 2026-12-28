@@ -1,0 +1,54 @@
+id: FTR-TASK-1
+intent: INT-TASK
+title: Choose one of three secret tasks
+status: draft
+statements:
+  - id: FTR-TASK-1-S1
+    text: The system must deal three secret tasks to each player.
+    test_cases:
+      - id: FTR-TASK-1-S1-T1
+        given: A game in which no tasks have been dealt
+        when: The tasks are dealt
+        then: Each player has three different tasks to choose from
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S2
+    text: The system must let each player keep one of the three tasks they were dealt.
+    test_cases:
+      - id: FTR-TASK-1-S2-T1
+        given: A player has been dealt three tasks
+        when: The player keeps one of them
+        then: That task is the player's only secret task
+        verify:
+          - type: test
+      - id: FTR-TASK-1-S2-T2
+        given: A player has been dealt three tasks
+        when: The player tries to keep a task they were not dealt
+        then: The choice is rejected and the player still has to choose
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S3
+    text: The system must give every task a difficulty of 1, 2 or 3.
+    test_cases:
+      - id: FTR-TASK-1-S3-T1
+        given: The list of all tasks
+        when: Each task's difficulty is read
+        then: Every difficulty is 1, 2 or 3
+        verify:
+          - type: test
+considerations:
+  - id: FTR-TASK-1-C1
+    kind: question
+    text: Which tasks exist, and how difficult is each one? The only known example is "score a chip".
+  - id: FTR-TASK-1-C2
+    kind: question
+    text: Are tasks dealt before, during or after the draft?
+  - id: FTR-TASK-1-C3
+    kind: question
+    text: Can both players be dealt, or keep, the same task?
+  - id: FTR-TASK-1-C4
+    kind: question
+    text: Can a player change their choice, and until when?
+  - id: FTR-TASK-1-C5
+    kind: question
+    text: Does the player see each task's difficulty when choosing?
