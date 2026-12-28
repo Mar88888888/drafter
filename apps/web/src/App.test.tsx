@@ -13,7 +13,7 @@ function fakeApi() {
       return Promise.resolve(json(201, { roomId: `room-${count}`, token: `token-${count}` }));
     }
     const roomId = path.replace('/api/rooms/', '');
-    return Promise.resolve(json(200, { roomId }));
+    return Promise.resolve(json(200, { roomId, status: 'player', opponent: null }));
   });
 }
 
@@ -55,9 +55,8 @@ describe('creating a room', () => {
 
     render(<App />);
 
-    const link = await screen.findByRole<HTMLAnchorElement>('link', { name: /\/rooms\// });
-    expect(link.href).toBe(`${window.location.origin}/rooms/first`);
-    expect(fetch).toHaveBeenCalledWith('/api/rooms/first');
+    await screen.findByRole('link', { name: /\/rooms\/first$/ });
+    expect(fetch).toHaveBeenCalledWith('/api/rooms/first', { headers: {} });
   });
 
   it('FTR-ROOM-1-S4-T1 keeps a token for each room in the browser', async () => {

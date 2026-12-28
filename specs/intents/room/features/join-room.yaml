@@ -1,7 +1,7 @@
 id: FTR-ROOM-2
 intent: INT-ROOM
 title: Join a room
-status: approved
+status: implemented
 statements:
   - id: FTR-ROOM-2-S1
     text: The system must let a second player with a valid nickname join a room through its link.

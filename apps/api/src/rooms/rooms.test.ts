@@ -101,7 +101,7 @@ describe('GET /rooms/:roomId', () => {
 
     expect(second.roomId).not.toBe(first.roomId);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ roomId: first.roomId });
+    expect(await response.json()).toEqual({ roomId: first.roomId, status: 'open' });
   });
 
   it('answers 404 for a room that does not exist', async () => {
