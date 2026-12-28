@@ -3,16 +3,46 @@ export interface Player {
 }
 
 export interface Room {
+  /** The creator first. */
   players: readonly Player[];
 }
 
+export type JoinRefusal = 'room-full' | 'invalid-nickname';
+
+/** What one person may know about a room. */
+export type RoomView =
+  { status: 'player'; opponent: string | null } | { status: 'open' } | { status: 'full' };
+
+const MAX_PLAYERS = 2;
 const MAX_NICKNAME_LENGTH = 20;
 
-/** A new room with its creator in it, or null if the nickname isn't valid. */
-export function createRoom(nickname: string): Room | null {
+/** The nickname as it is stored, or null if it isn't valid. */
+function parseNickname(nickname: string): string | null {
   const trimmed = nickname.trim();
   // Spreading counts code points, so an emoji such as 🏆 is one character.
   const length = [...trimmed].length;
-  if (length < 1 || length > MAX_NICKNAME_LENGTH) return null;
-  return { players: [{ nickname: trimmed }] };
+  return length < 1 || length > MAX_NICKNAME_LENGTH ? null : trimmed;
+}
+
+/** A new room with its creator in it, or null if the nickname isn't valid. */
+export function createRoom(nickname: string): Room | null {
+  const parsed = parseNickname(nickname);
+  return parsed === null ? null : { players: [{ nickname: parsed }] };
+}
+
+/** The room with the newcomer in it, or why they can't join. */
+export function joinRoom(room: Room, nickname: string): Room | JoinRefusal {
+  if (room.players.length >= MAX_PLAYERS) return 'room-full';
+  const parsed = parseNickname(nickname);
+  if (parsed === null) return 'invalid-nickname';
+  return { players: [...room.players, { nickname: parsed }] };
+}
+
+/** `viewer` is the index of the player who asks, or undefined for anyone else. */
+export function viewRoom(room: Room, viewer: number | undefined): RoomView {
+  if (viewer === undefined) {
+    return { status: room.players.length < MAX_PLAYERS ? 'open' : 'full' };
+  }
+  const opponent = room.players.find((_, index) => index !== viewer);
+  return { status: 'player', opponent: opponent?.nickname ?? null };
 }

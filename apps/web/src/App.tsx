@@ -21,7 +21,7 @@ export function App() {
   return (
     <main>
       <h1>Drafter</h1>
-      {roomId ? <RoomPage roomId={roomId} /> : <CreateRoom onCreated={open} />}
+      {roomId ? <RoomPage key={roomId} roomId={roomId} /> : <CreateRoom onCreated={open} />}
     </main>
   );
 }
