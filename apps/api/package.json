@@ -7,15 +7,24 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "pnpm build && pnpm run --parallel \"/^dev:.+/\"",
     "dev:build": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "db:generate": "drizzle-kit generate",
     "dev:serve": "node --watch dist/main.js",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@drafter/domain": "workspace:*",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
     "@nestjs/platform-express": "^12.7.6",
+    "drizzle-orm": "0.45.4",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "0.31.11"
   }
 }

@@ -1,7 +1,7 @@
 id: FTR-ROOM-1
 intent: INT-ROOM
 title: Create and share a room
-status: approved
+status: implemented
 statements:
   - id: FTR-ROOM-1-S1
     text: The system must create a room when a player asks for one with a valid nickname, with that player in it.
