@@ -1,0 +1,44 @@
+id: FTR-MATCH-1
+intent: INT-MATCH
+title: Enter and confirm the score
+status: draft
+statements:
+  - id: FTR-MATCH-1-S1
+    text: The system must treat a score as final only when both players have confirmed it.
+    test_cases:
+      - id: FTR-MATCH-1-S1-T1
+        given: A score has been entered and player A has confirmed it
+        when: Player B confirms the same score
+        then: The score is final
+        verify:
+          - type: test
+      - id: FTR-MATCH-1-S1-T2
+        given: A score has been entered and nobody has confirmed it
+        when: Player A confirms it
+        then: The score is not final
+        verify:
+          - type: test
+considerations:
+  - id: FTR-MATCH-1-C1
+    kind: question
+    text: What if the players disagree on the result?
+  - id: FTR-MATCH-1-C2
+    kind: question
+    text: >-
+      Who enters the score? Either one player enters it and the other confirms, or both enter it and the
+      entries must match.
+  - id: FTR-MATCH-1-C3
+    kind: question
+    text: >-
+      If a match goes to extra time or penalties, which score is entered, and is it a win or a draw?
+  - id: FTR-MATCH-1-C4
+    kind: question
+    text: What happens when the match in EA FC is abandoned or a player loses connection?
+  - id: FTR-MATCH-1-C5
+    kind: question
+    text: >-
+      Do players check that the opponent's squad follows the 11 rules, and what happens if it doesn't?
+      The app can't see the squads.
+  - id: FTR-MATCH-1-C6
+    kind: question
+    text: Can a final score be corrected?
