@@ -1,3 +1,4 @@
+import type { Card } from './cards.ts';
 import type { DraftMode } from './lobby.ts';
 import { draftedSeat, type Slot, type SlotView } from './picking.ts';
 
@@ -8,6 +9,13 @@ export interface Player {
   formation?: string;
 }
 
+/** A full squad, as both players see it once the draft is completed. */
+export interface SquadView {
+  formation: string;
+  /** In the order of the formation's positions. */
+  cards: readonly Card[];
+}
+
 /** What a player may know about the draft once it has started. */
 export interface DraftView {
   offered: readonly string[];
@@ -16,6 +24,8 @@ export interface DraftView {
   opponentFormation: string | null;
   /** The 11 positions of the squad the player drafts, once its owner has chosen a formation. */
   slots?: readonly SlotView[];
+  /** Both squads, from the moment each has 11 rule cards. */
+  completed?: { own: SquadView; opponent: SquadView };
 }
 
 /** The positions of each player's squad that have cards, by player and then by position. */
@@ -72,6 +82,17 @@ export function createRoom(nickname: string): Room | null {
   return parsed === null ? null : { players: [{ nickname: parsed }], mode: 'own', started: false };
 }
 
+/** Both squads as the viewer's own and the opponent's, or undefined while one isn't full. */
+function completedDraft(room: Room, viewer: number, squads: Squads): DraftView['completed'] {
+  const full = [0, 1].map((seat): SquadView | undefined => {
+    const formation = room.players[seat]?.formation;
+    const cards = viewSlots(squads[seat]).flatMap(({ card }) => card ?? []);
+    return formation !== undefined && cards.length === 11 ? { formation, cards } : undefined;
+  });
+  const [own, opponent] = [full[viewer], full[1 - viewer]];
+  return own && opponent ? { own, opponent } : undefined;
+}
+
 /** The room with the newcomer in it, or why they can't join. */
 export function joinRoom(room: Room, nickname: string): Room | JoinRefusal {
   if (room.players.length >= MAX_PLAYERS) return 'room-full';
@@ -94,6 +115,7 @@ export function viewRoom(
     return { status: room.players.length < MAX_PLAYERS ? 'open' : 'full' };
   }
   const index = room.players.findIndex((_, other) => other !== viewer);
+  const completed = completedDraft(room, viewer, squads);
   return {
     status: 'player',
     opponent: room.players[index]?.nickname ?? null,
@@ -111,6 +133,7 @@ export function viewRoom(
         ...(room.players[draftedSeat(room, viewer)]?.formation !== undefined && {
           slots: viewSlots(squads[draftedSeat(room, viewer)]),
         }),
+        ...(completed && { completed }),
       },
     }),
   };
