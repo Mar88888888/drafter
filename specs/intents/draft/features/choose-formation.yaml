@@ -1,0 +1,63 @@
+id: FTR-DRAFT-4
+intent: INT-DRAFT
+title: 'Choose a formation'
+status: draft
+statements:
+  - id: FTR-DRAFT-4-S1
+    text: 'The system must offer each player five different formations for their own squad, chosen at random from the formation pool separately for each player.'
+    test_cases:
+      - id: FTR-DRAFT-4-S1-T1
+        given: 'The draft has started'
+        when: 'A player opens the formation choice'
+        then: 'They see five different formations from the pool'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-4-S2
+    text: 'The system must reject a formation that is not among the five offered to that player.'
+    test_cases:
+      - id: FTR-DRAFT-4-S2-T1
+        given: 'A player is offered five formations'
+        when: 'They choose another one'
+        then: 'The choice is rejected'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-4-S3
+    text: 'The system must reject a change of formation once a player has chosen it.'
+    test_cases:
+      - id: FTR-DRAFT-4-S3-T1
+        given: 'A player has chosen a formation'
+        when: 'They choose another of the five'
+        then: 'The change is rejected and the formation stays'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-4-S4
+    text: "The system must reject a rule pick for a squad until the squad's owner has chosen its formation."
+    test_cases:
+      - id: FTR-DRAFT-4-S4-T1
+        given: "The draft has started in opponent's-team mode and player B has no formation"
+        when: 'Player A tries to pick a card for player B'
+        then: 'The pick is rejected'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-4-S5
+    text: "The system must show the drafter the owner's formation in opponent's-team mode."
+    test_cases:
+      - id: FTR-DRAFT-4-S5-T1
+        given: "The draft has started in opponent's-team mode"
+        when: 'Player B chooses a formation'
+        then: 'Player A sees it and its empty positions'
+        verify:
+          - type: test
+considerations:
+  - id: FTR-DRAFT-4-C1
+    kind: decision
+    text: "The squad's owner chooses its formation in both modes."
+  - id: FTR-DRAFT-4-C2
+    kind: question
+    text: 'Which formations are in the pool, and which 11 positions does each have?'
+  - id: FTR-DRAFT-4-C3
+    kind: question
+    text: 'Do players choose their formation after the creator presses Start, or already in the lobby?'
+  - id: FTR-DRAFT-4-C4
+    kind: question
+    text: "In own-team mode, does a player see the other's formation before both drafts are finished?"

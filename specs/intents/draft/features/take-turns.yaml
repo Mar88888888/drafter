@@ -1,68 +1,164 @@
 id: FTR-DRAFT-1
 intent: INT-DRAFT
-title: Take turns picking rule cards
-status: draft
+title: 'Start the draft and draft in parallel'
+status: approved
 statements:
-  - id: FTR-DRAFT-1-S1
-    text: The system must reject a pick from the player whose turn it is not.
+  - id: FTR-DRAFT-1-S3
+    text: 'The system must reject every pick until both players are in the room.'
     test_cases:
-      - id: FTR-DRAFT-1-S1-T1
-        given: It is player A's turn
-        when: Player B picks a card
-        then: The pick is rejected and the draft state is unchanged
+      - id: FTR-DRAFT-1-S3-T1
+        given: 'A room contains only its creator'
+        when: 'The creator tries to pick a card'
+        then: 'The pick is rejected'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S4
+    text: 'The system must select own-team mode for a new room.'
+    test_cases:
+      - id: FTR-DRAFT-1-S4-T1
+        given: 'Someone has entered a valid nickname'
+        when: 'They create a room'
+        then: "The room's mode is own team"
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S5
+    text: "The system must let the creator choose own-team mode or opponent's-team mode until the draft starts."
+    test_cases:
+      - id: FTR-DRAFT-1-S5-T1
+        given: 'The draft has not started'
+        when: "The creator chooses opponent's-team mode"
+        then: "Both players see that the mode is opponent's team"
+        verify:
+          - type: test
+      - id: FTR-DRAFT-1-S5-T2
+        given: 'The draft has started'
+        when: 'The creator tries to change the mode'
+        then: 'The change is rejected and the mode stays the same'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S6
+    text: 'The system must reject a mode change from the second player.'
+    test_cases:
+      - id: FTR-DRAFT-1-S6-T1
+        given: 'A room has two players and the draft has not started'
+        when: 'The second player tries to change the mode'
+        then: 'The change is rejected'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S7
+    text: 'The system must start the draft when the creator presses Start and both players are in the room.'
+    test_cases:
+      - id: FTR-DRAFT-1-S7-T1
+        given: 'A room has two players'
+        when: 'The creator presses Start'
+        then: 'The draft starts for both players'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-1-S7-T2
+        given: 'A room has two players'
+        when: 'The second player tries to start the draft'
+        then: 'The draft does not start'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-1-S7-T3
+        given: 'A room contains only its creator'
+        when: 'The creator tries to start the draft'
+        then: 'The draft does not start'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S8
+    text: "The system must let the player who drafts a squad pick a card without waiting for the other player's picks."
+    test_cases:
+      - id: FTR-DRAFT-1-S8-T1
+        given: 'The draft has started and the other player has picked nothing'
+        when: 'A player picks two cards one after the other'
+        then: 'Both picks are accepted'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S9
+    text: 'The system must let each player pick the rule cards of their own squad in own-team mode.'
+    test_cases:
+      - id: FTR-DRAFT-1-S9-T1
+        given: 'The draft has started in own-team mode'
+        when: 'A player picks a card'
+        then: "The card is added to that player's squad"
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S10
+    text: "The system must let each player pick the rule cards of the other player's squad in opponent's-team mode."
+    test_cases:
+      - id: FTR-DRAFT-1-S10-T1
+        given: "The draft has started in opponent's-team mode"
+        when: 'Player A picks a card'
+        then: "The card is added to player B's squad"
+        verify:
+          - type: test
+  - id: FTR-DRAFT-1-S11
+    text: 'The system must reject a pick for a squad that the player does not draft.'
+    test_cases:
+      - id: FTR-DRAFT-1-S11-T1
+        given: "The draft has started in opponent's-team mode"
+        when: 'Player A tries to pick a card for their own squad'
+        then: 'The pick is rejected and the draft state is unchanged'
         verify:
           - type: test
           - type: model_check
-            property: No sequence of actions lets a player pick out of turn
-  - id: FTR-DRAFT-1-S2
-    text: The system must pass the turn to the opponent once the active player has kept or forced a card.
+            property: 'No sequence of actions lets a player pick for a squad they do not draft'
+  - id: FTR-DRAFT-1-S12
+    text: "The system must not send a player any of the other player's picks until both squads have 11 rule cards."
     test_cases:
-      - id: FTR-DRAFT-1-S2-T1
-        given: It is player A's turn and both players have fewer than 10 rules
-        when: Player A picks a card and keeps it
-        then: It is player B's turn
+      - id: FTR-DRAFT-1-S12-T1
+        given: 'Player A has finished their picks and player B has made 10'
+        when: "Player A's browser asks for the room"
+        then: "The answer contains none of player B's picks"
         verify:
           - type: test
-      - id: FTR-DRAFT-1-S2-T2
-        given: It is player A's turn and both players have fewer than 10 rules
-        when: Player A picks a card and forces it on player B
-        then: It is player B's turn
+          - type: model_check
+            property: 'No sequence of actions sends a player a pick made by the other player while a squad has fewer than 11 rule cards'
+  - id: FTR-DRAFT-1-S13
+    text: 'The system must show both players both squads once both have 11 rule cards.'
+    test_cases:
+      - id: FTR-DRAFT-1-S13-T1
+        given: 'One squad has 11 rule cards and the other has 10'
+        when: 'The eleventh card of the other squad is picked'
+        then: 'Both players see both squads'
         verify:
           - type: test
-  - id: FTR-DRAFT-1-S3
-    text: The system must reject every pick until both players are in the room.
+  - id: FTR-DRAFT-1-S14
+    text: 'The system must not pick a card for a player, however long they take.'
     test_cases:
-      - id: FTR-DRAFT-1-S3-T1
-        given: A room contains only its creator
-        when: The creator tries to pick a card
-        then: The pick is rejected
+      - id: FTR-DRAFT-1-S14-T1
+        given: 'A player has five cards in front of them and has left the page'
+        when: 'They return 23 hours later'
+        then: 'No card has been picked for them'
         verify:
           - type: test
 considerations:
   - id: FTR-DRAFT-1-C1
-    kind: question
-    text: What happens when a player disconnects during their turn?
+    kind: decision
+    text: 'Nothing happens when a player disconnects. The draft waits for them. The room still expires, see FTR-ROOM-4.'
   - id: FTR-DRAFT-1-C2
-    kind: question
-    text: Who takes the first turn?
+    kind: decision
+    text: 'There is no first turn. Both players draft at the same time and independently.'
   - id: FTR-DRAFT-1-C3
-    kind: question
-    text: Is there a time limit for a turn, and what happens when it runs out?
+    kind: decision
+    text: 'There is no time limit.'
   - id: FTR-DRAFT-1-C4
-    kind: question
-    text: >-
-      Does a player who already has 11 rules still take turns? They could only force cards. If they
-      don't, the opponent picks several times in a row.
+    kind: decision
+    text: 'There are no turns, so a player whose picks are finished just waits for the other one.'
   - id: FTR-DRAFT-1-C5
-    kind: question
-    text: Does the draft start by itself when the second player joins, or must the players start it?
+    kind: decision
+    text: "The creator chooses the mode in the lobby and presses Start. Own team is selected at first. In own-team mode each player drafts rules for their own squad, in opponent's-team mode for the other's. Keeping or forcing single cards (the former FTR-DRAFT-3) is dropped."
+  - id: FTR-DRAFT-1-C6
+    kind: decision
+    text: 'A player sees only the picks they make themselves until both drafts are finished, even if they finish first.'
 diagrams:
   - id: FTR-DRAFT-1-D1
-    title: Draft states
-    explains: [FTR-DRAFT-1-S3]
+    title: 'Draft states'
+    explains: [FTR-DRAFT-1-S3, FTR-DRAFT-1-S7, FTR-DRAFT-1-S13]
     mermaid: |
       stateDiagram-v2
-        [*] --> WaitingForOpponent
-        WaitingForOpponent --> Drafting
-        Drafting --> Completed
+        [*] --> Lobby
+        Lobby --> Drafting: creator presses Start
+        Drafting --> Completed: both squads have 11 rule cards
         Completed --> [*]
