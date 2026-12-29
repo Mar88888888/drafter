@@ -1,55 +1,86 @@
 id: FTR-DRAFT-2
 intent: INT-DRAFT
-title: Deal five rule cards
+title: 'Deal five rule cards for a position'
 status: draft
 statements:
-  - id: FTR-DRAFT-2-S1
-    text: The system must show the active player five rule cards on each turn.
+  - id: FTR-DRAFT-2-S4
+    text: 'The system must let the player who drafts a squad choose which empty position to fill next.'
     test_cases:
-      - id: FTR-DRAFT-2-S1-T1
-        given: The draft is in progress
-        when: A player's turn starts
-        then: That player sees five rule cards
+      - id: FTR-DRAFT-2-S4-T1
+        given: "A squad's striker and goalkeeper positions are empty"
+        when: 'The drafter chooses the goalkeeper'
+        then: 'They get cards for the goalkeeper'
         verify:
           - type: test
-  - id: FTR-DRAFT-2-S2
-    text: The system must reject a pick of a card that is not among the five shown this turn.
+  - id: FTR-DRAFT-2-S5
+    text: 'The system must show the drafter five different rule cards for the chosen position.'
     test_cases:
-      - id: FTR-DRAFT-2-S2-T1
-        given: It is player A's turn and five cards are shown
-        when: Player A picks a card that is not one of the five
-        then: The pick is rejected and the draft state is unchanged
+      - id: FTR-DRAFT-2-S5-T1
+        given: 'A position is empty'
+        when: 'The drafter chooses it'
+        then: 'They see five cards for that position, no two the same'
         verify:
           - type: test
-  - id: FTR-DRAFT-2-S3
-    text: The system must let the active player take only one card per turn.
+  - id: FTR-DRAFT-2-S6
+    text: 'The system must keep the five cards of a position until one of them is picked.'
     test_cases:
-      - id: FTR-DRAFT-2-S3-T1
-        given: Player A has taken one of the five cards this turn
-        when: Player A tries to take another of the five
-        then: The second card is rejected
+      - id: FTR-DRAFT-2-S6-T1
+        given: 'A drafter has seen the five cards of a position and picked none'
+        when: 'They reload the page and choose the position again'
+        then: 'They see the same five cards'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-2-S7
+    text: 'The system must reject a pick of a card that is not among the five shown for that position.'
+    test_cases:
+      - id: FTR-DRAFT-2-S7-T1
+        given: 'Five cards are shown for a position'
+        when: 'The drafter picks a card that is not one of them'
+        then: 'The pick is rejected and the draft state is unchanged'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-2-S8
+    text: 'The system must reject a pick for a position that already has a rule card.'
+    test_cases:
+      - id: FTR-DRAFT-2-S8-T1
+        given: 'A position has a rule card'
+        when: 'The drafter tries to pick another card for it'
+        then: 'The pick is rejected'
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No sequence of actions gives a squad more than 11 rule cards'
+  - id: FTR-DRAFT-2-S9
+    text: 'The system must generate each rule card from its position and one or two conditions, chosen at random.'
+    test_cases:
+      - id: FTR-DRAFT-2-S9-T1
+        given: 'A position is empty'
+        when: 'Its cards are generated'
+        then: 'Each card has that position and one or two conditions'
         verify:
           - type: test
 considerations:
   - id: FTR-DRAFT-2-C1
-    kind: question
-    text: >-
-      Can the 11 rules always form a valid squad, for example with exactly one goalkeeper? If so, what
-      guarantees it when cards are dealt and forced?
+    kind: decision
+    text: "A player's formation gives the 11 positions, so the rules always form a squad. See FTR-DRAFT-4."
   - id: FTR-DRAFT-2-C2
-    kind: question
-    text: What if a player owns no card that matches a rule?
+    kind: decision
+    text: "If a player owns no card that matches a rule, they can ask to swap it, with the other player's approval. See FTR-DRAFT-5."
   - id: FTR-DRAFT-2-C3
-    kind: question
-    text: >-
-      Which rule cards exist? The known examples combine a league or quality with a position and a
-      rating limit, such as "LaLiga winger, max 84" and "silver centre-back".
+    kind: decision
+    text: 'Cards are generated, not written one by one. A condition can be a league, quality, maximum rating, nation, playstyle, maximum or minimum of a stat on the card, or height.'
   - id: FTR-DRAFT-2-C4
-    kind: question
-    text: What happens to the four cards that are not taken, and can the same rule appear twice in a draft?
+    kind: decision
+    text: 'Cards that are not picked can be offered again, and a squad can get the same rule at two positions. Only the five cards shown together differ.'
   - id: FTR-DRAFT-2-C5
-    kind: question
-    text: Does the opponent see the five cards, or only the one that was taken?
+    kind: decision
+    text: 'A player never sees the cards offered to the other player.'
   - id: FTR-DRAFT-2-C6
     kind: risk
-    text: Rules that name leagues or ratings go out of date when EA FC changes its cards.
+    text: 'Rules that name leagues or ratings go out of date when EA FC changes its cards.'
+  - id: FTR-DRAFT-2-C7
+    kind: question
+    text: 'Which leagues, qualities, maximum ratings, nations, playstyles, stat limits and heights can a condition use? The user will provide these lists.'
+  - id: FTR-DRAFT-2-C8
+    kind: question
+    text: 'Which pairs of conditions must never be on one card, for example two leagues, or silver with a maximum rating of 90?'
