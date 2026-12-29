@@ -8,6 +8,20 @@
       "when": 1798476453096,
       "tag": "0000_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798537164962,
+      "tag": "0001_romantic_joseph",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798541549576,
+      "tag": "0002_equal_toad",
+      "breakpoints": true
     }
   ]
 }

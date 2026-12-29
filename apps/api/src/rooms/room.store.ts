@@ -1,27 +1,68 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import type { Room } from '@drafter/domain';
-import { eq } from 'drizzle-orm';
+import {
+  changeMode,
+  expiryCutoff,
+  joinRoom,
+  startDraft,
+  type DraftMode,
+  type JoinRefusal,
+  type ModeRefusal,
+  type Room,
+  type StartRefusal,
+} from '@drafter/domain';
+import { and, asc, eq, lte } from 'drizzle-orm';
+import { CLOCK, type Clock } from '../clock.ts';
 import { DATABASE, type Database } from '../db/database.ts';
 import { players, rooms } from '../db/schema.ts';
 
-const randomId = (bytes: number): string => randomBytes(bytes).toString('base64url');
+const randomToken = (): string => randomBytes(32).toString('base64url');
+
+// Only letters and digits, so that chat apps don't break links. 62^22 is more than 2^128.
+const ROOM_ID_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const randomRoomId = (): string =>
+  Array.from({ length: 22 }, () => ROOM_ID_CHARACTERS[randomInt(ROOM_ID_CHARACTERS.length)]).join(
+    '',
+  );
 const hash = (token: string): string => createHash('sha256').update(token).digest('hex');
+
+/** Drizzle wraps the Postgres error, whose code 23505 is unique_violation. */
+const isTaken = (error: unknown): boolean =>
+  (error as { cause?: { code?: unknown } }).cause?.code === '23505';
 
 @Injectable()
 export class RoomStore {
   private readonly database: Database;
 
-  constructor(@Inject(DATABASE) database: Database) {
+  private readonly now: Clock;
+
+  constructor(@Inject(DATABASE) database: Database, @Inject(CLOCK) now: Clock) {
     this.database = database;
+    this.now = now;
+  }
+
+  /** Deletes the expired rooms, or only that one if it has expired. Players go with their room. */
+  async deleteExpired(roomId?: string): Promise<void> {
+    const expired = lte(rooms.lastActivityAt, expiryCutoff(this.now()));
+    await this.database
+      .delete(rooms)
+      .where(roomId === undefined ? expired : and(eq(rooms.id, roomId), expired));
+  }
+
+  /** Records that a player did something in the room just now. */
+  async touch(roomId: string): Promise<void> {
+    await this.database
+      .update(rooms)
+      .set({ lastActivityAt: this.now() })
+      .where(eq(rooms.id, roomId));
   }
 
   /** Stores a new room and returns its ID and the creator's secret token. */
   async create(room: Room): Promise<{ roomId: string; token: string }> {
-    const roomId = randomId(16);
-    const token = randomId(32);
+    const roomId = randomRoomId();
+    const token = randomToken();
     await this.database.transaction(async (transaction) => {
-      await transaction.insert(rooms).values({ id: roomId });
+      await transaction.insert(rooms).values({ id: roomId, lastActivityAt: this.now() });
       await transaction.insert(players).values(
         room.players.map(({ nickname }, index) => ({
           roomId,
@@ -34,8 +75,95 @@ export class RoomStore {
     return { roomId, token };
   }
 
-  async exists(roomId: string): Promise<boolean> {
-    const found = await this.database.select().from(rooms).where(eq(rooms.id, roomId));
-    return found.length > 0;
+  /** The room, and which of its players the token belongs to. Null if there is no such room. */
+  async find(
+    roomId: string,
+    token?: string,
+  ): Promise<{ room: Room; viewer: number | undefined } | null> {
+    await this.deleteExpired(roomId);
+    const found = await this.database
+      .select()
+      .from(players)
+      .innerJoin(rooms, eq(players.roomId, rooms.id))
+      .where(eq(players.roomId, roomId))
+      .orderBy(asc(players.seat));
+    // A room is created together with its creator, so no players means no room.
+    const [first] = found;
+    if (!first) return null;
+    const tokenHash = token === undefined ? undefined : hash(token);
+    const viewer = found.findIndex((row) => row.players.tokenHash === tokenHash);
+    return {
+      room: {
+        players: found.map((row) => ({ nickname: row.players.nickname })),
+        mode: first.rooms.mode,
+        started: first.rooms.started,
+      },
+      viewer: viewer === -1 ? undefined : viewer,
+    };
+  }
+
+  /** Changes the mode, if the one who asks may do that. */
+  async setMode(
+    roomId: string,
+    token: string | undefined,
+    mode: DraftMode,
+  ): Promise<ModeRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const changed = changeMode(found.room, found.viewer, mode);
+    if (typeof changed === 'string') return changed;
+    return (await this.updateLobby(roomId, { mode })) ? undefined : 'started';
+  }
+
+  /** Starts the draft, if the one who asks may do that. */
+  async start(
+    roomId: string,
+    token: string | undefined,
+  ): Promise<StartRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const started = startDraft(found.room, found.viewer);
+    if (typeof started === 'string') return started;
+    return (await this.updateLobby(roomId, { started: true })) ? undefined : 'started';
+  }
+
+  /** False if the draft was started after the room was read, so that nothing was changed. */
+  private async updateLobby(
+    roomId: string,
+    change: { mode: DraftMode } | { started: true },
+  ): Promise<boolean> {
+    const updated = await this.database
+      .update(rooms)
+      .set({ ...change, lastActivityAt: this.now() })
+      .where(and(eq(rooms.id, roomId), eq(rooms.started, false)))
+      .returning({ id: rooms.id });
+    return updated.length > 0;
+  }
+
+  /** Stores the second player and returns their secret token. */
+  async join(
+    roomId: string,
+    nickname: string,
+  ): Promise<{ token: string } | JoinRefusal | 'not-found'> {
+    const found = await this.find(roomId);
+    if (!found) return 'not-found';
+    const joined = joinRoom(found.room, nickname);
+    if (typeof joined === 'string') return joined;
+
+    const token = randomToken();
+    try {
+      await this.database.insert(players).values({
+        roomId,
+        seat: joined.players.length,
+        nickname: joined.players.at(-1)!.nickname,
+        tokenHash: hash(token),
+      });
+    } catch (error) {
+      // Someone else took the seat after it was read. The database lets only one of them in.
+      if (isTaken(error)) return 'room-full';
+      throw error;
+    }
+    await this.touch(roomId);
+    return { token };
   }
 }

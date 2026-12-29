@@ -12,7 +12,7 @@ A web game for two friends who play EA FC Ultimate Team. You draft squad **rules
 8. Both tasks are revealed, and you confirm or dispute each other's claim.
 9. A win gives 3 points and a draw 1 each. A completed task gives 1 to 3 points, unless your opponent guessed it.
 
-**Status:** a player can create a room and get its link. Nothing else in the game is implemented yet.
+**Status:** two players can create and join a room, return to it, and see when the other is offline. Nothing else in the game is implemented yet.
 
 ## Getting started
 

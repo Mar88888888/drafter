@@ -58,7 +58,7 @@ describe('POST /rooms', () => {
   it('FTR-ROOM-1-S1-T1 creates a room whose only member is the creator', async () => {
     const { roomId } = await create('Alex');
 
-    expect(await db.select().from(rooms)).toEqual([{ id: roomId }]);
+    expect((await db.select().from(rooms)).map((room) => room.id)).toEqual([roomId]);
     expect((await membersOf(roomId)).map((member) => member.nickname)).toEqual(['Alex']);
   });
 
@@ -78,6 +78,35 @@ describe('POST /rooms', () => {
     const { roomId } = await create(` ${'a'.repeat(20)} `);
 
     expect((await membersOf(roomId)).map((member) => member.nickname)).toEqual(['a'.repeat(20)]);
+  });
+
+  it('FTR-ROOM-1-S3-T4 creates a room with a nickname of 20 emoji', async () => {
+    const { roomId } = await create('🏆'.repeat(20));
+
+    expect((await membersOf(roomId)).map((member) => member.nickname)).toEqual(['🏆'.repeat(20)]);
+  });
+
+  it('FTR-ROOM-1-S3-T5 rejects a nickname of 21 emoji', async () => {
+    await expectRejected('🏆'.repeat(21));
+  });
+
+  const createRoomIds = async (count: number) => {
+    const ids: string[] = [];
+    for (let index = 0; index < count; index += 1) ids.push((await create('Alex')).roomId);
+    return ids;
+  };
+
+  it('FTR-ROOM-1-S5-T1 makes room IDs of only letters and digits', async () => {
+    const ids = await createRoomIds(100);
+
+    expect(ids.filter((id) => !/^[A-Za-z0-9]+$/.test(id))).toEqual([]);
+  });
+
+  it('FTR-ROOM-1-S6-T1 makes different room IDs of at least 22 characters', async () => {
+    const ids = await createRoomIds(100);
+
+    expect(new Set(ids).size).toBe(100);
+    expect(ids.filter((id) => id.length < 22)).toEqual([]);
   });
 
   it('FTR-ROOM-1-S4-T1 gives a different random token for each room', async () => {
@@ -101,7 +130,7 @@ describe('GET /rooms/:roomId', () => {
 
     expect(second.roomId).not.toBe(first.roomId);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ roomId: first.roomId });
+    expect(await response.json()).toEqual({ roomId: first.roomId, status: 'open' });
   });
 
   it('answers 404 for a room that does not exist', async () => {

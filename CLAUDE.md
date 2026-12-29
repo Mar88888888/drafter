@@ -35,6 +35,19 @@ A web game for two friends who play EA FC Ultimate Team: they draft squad rules,
 - Use a `model_check` only for real invariants.
 - Dependencies of `packages/spec-tools` go in the root `package.json`, because its PRs can't touch the lockfile.
 
+## Test-driven development
+
+Every code change that adds or fixes behaviour follows these steps in order:
+
+1. **Write the tests** for the feature or bug, before any implementation code.
+2. **Prove they are red:** run them and show the failures. Each must fail because the behaviour is missing, not because of a typo or a broken setup. If a test passes already, say so; it proves nothing about the change.
+3. **Implement** the feature or fix.
+4. **Prove they are green:** run the tests again and show the result.
+
+Put the red and green results in the PR description.
+
+Never change a test to make it fit the code. If a test is wrong, stop, explain the mistake and the change you propose, and wait for the user's approval before editing it. This also covers deleting, skipping or loosening a test.
+
 ## Workflow: spec first, always
 
 Status: `draft` can't be implemented, `approved` can once it is on `main`, `implemented` has code and tests.

@@ -1,0 +1,104 @@
+id: FTR-DRAFT-5
+intent: INT-DRAFT
+title: "Swap a rule card with the other player's approval"
+status: approved
+statements:
+  - id: FTR-DRAFT-5-S1
+    text: "The system must let a squad's owner ask to swap any of its rule cards, any number of times, once both squads have 11 rule cards."
+    test_cases:
+      - id: FTR-DRAFT-5-S1-T1
+        given: 'Both squads are finished and a player has had two swaps approved'
+        when: 'They ask to swap another card'
+        then: 'The request is shown to the other player'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S2
+    text: 'The system must reject a swap request until both squads have 11 rule cards.'
+    test_cases:
+      - id: FTR-DRAFT-5-S2-T1
+        given: "A player's squad is finished and the other squad is not"
+        when: 'The player asks to swap a card'
+        then: 'The request is rejected'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S3
+    text: 'The system must reject a swap request and a swap approval once a score has been entered.'
+    test_cases:
+      - id: FTR-DRAFT-5-S3-T1
+        given: 'A score has been entered'
+        when: 'A player asks to swap a card'
+        then: 'The request is rejected'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-5-S3-T2
+        given: 'A swap request is waiting and a score has been entered'
+        when: 'The other player approves it'
+        then: 'The approval is rejected and the card stays'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S4
+    text: 'The system must keep a rule card unchanged unless the other player approves its swap.'
+    test_cases:
+      - id: FTR-DRAFT-5-S4-T1
+        given: 'A swap request is waiting'
+        when: 'The other player has not answered'
+        then: 'The card stays'
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No sequence of actions changes a picked card without an approval by the player who does not own the squad'
+      - id: FTR-DRAFT-5-S4-T2
+        given: 'A swap request is waiting'
+        when: 'The owner tries to approve it'
+        then: 'The approval is rejected and the card stays'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S5
+    text: 'The system must let the other player refuse a swap request.'
+    test_cases:
+      - id: FTR-DRAFT-5-S5-T1
+        given: 'A swap request is waiting'
+        when: 'The other player refuses it'
+        then: 'The card stays and the request is closed'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S6
+    text: 'The system must have the approving player choose between offering five new cards and one random card.'
+    test_cases:
+      - id: FTR-DRAFT-5-S6-T1
+        given: 'A swap request is waiting'
+        when: 'The other player approves it'
+        then: 'They must choose five new cards or one random card'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S7
+    text: 'The system must let the owner pick one of five cards for the same position, all different from the swapped card, when five are offered.'
+    test_cases:
+      - id: FTR-DRAFT-5-S7-T1
+        given: 'The other player approved with five cards'
+        when: 'The owner picks one'
+        then: 'It replaces the swapped card'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-5-S7-T2
+        given: 'The other player approved with five cards'
+        when: 'The owner has not picked yet'
+        then: 'The swapped card stays'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S8
+    text: 'The system must replace the swapped card with one random different card for the same position when one random card is offered.'
+    test_cases:
+      - id: FTR-DRAFT-5-S8-T1
+        given: 'A swap request is waiting'
+        when: 'The other player approves with one random card'
+        then: 'A different card for that position replaces it at once'
+        verify:
+          - type: test
+considerations:
+  - id: FTR-DRAFT-5-C1
+    kind: decision
+    text: "Swaps have no limit, but each needs the other player's approval. The approver chooses five new cards or one random card."
+  - id: FTR-DRAFT-5-C2
+    kind: decision
+    text: 'Swaps happen after the draft, until a score is entered.'

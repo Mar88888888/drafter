@@ -1,9 +1,26 @@
 import { sql } from 'drizzle-orm';
-import { check, pgTable, primaryKey, smallint, text } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
-export const rooms = pgTable('rooms', {
-  id: text('id').primaryKey(),
-});
+export const rooms = pgTable(
+  'rooms',
+  {
+    id: text('id').primaryKey(),
+    lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
+    mode: text('mode', { enum: ['own', 'opponent'] })
+      .notNull()
+      .default('own'),
+    started: boolean('started').notNull().default(false),
+  },
+  (table) => [check('rooms_mode_check', sql`${table.mode} in ('own', 'opponent')`)],
+);
 
 export const players = pgTable(
   'players',

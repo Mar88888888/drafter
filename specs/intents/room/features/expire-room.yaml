@@ -1,7 +1,7 @@
 id: FTR-ROOM-4
 intent: INT-ROOM
 title: Delete inactive rooms
-status: approved
+status: implemented
 statements:
   - id: FTR-ROOM-4-S1
     text: The system must delete a room and everything stored for it 24 hours after its last activity.

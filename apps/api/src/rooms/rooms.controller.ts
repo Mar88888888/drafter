@@ -1,22 +1,42 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
+  ForbiddenException,
   Get,
+  Headers,
   Inject,
+  type MessageEvent,
   NotFoundException,
   Param,
   Post,
+  Put,
+  Sse,
 } from '@nestjs/common';
-import { createRoom } from '@drafter/domain';
+import {
+  createRoom,
+  isDraftMode,
+  viewRoom,
+  type RoomView,
+  type StartRefusal,
+} from '@drafter/domain';
+import { Observable } from 'rxjs';
+import { RoomFeed } from './room.feed.ts';
 import { RoomStore } from './room.store.ts';
+
+const tokenIn = (authorization: string | undefined): string | undefined =>
+  authorization?.replace(/^Bearer /, '');
 
 @Controller('rooms')
 export class RoomsController {
   private readonly store: RoomStore;
 
-  constructor(@Inject(RoomStore) store: RoomStore) {
+  private readonly feed: RoomFeed;
+
+  constructor(@Inject(RoomStore) store: RoomStore, @Inject(RoomFeed) feed: RoomFeed) {
     this.store = store;
+    this.feed = feed;
   }
 
   @Post()
@@ -27,9 +47,76 @@ export class RoomsController {
     return this.store.create(room);
   }
 
+  @Post(':roomId/players')
+  async join(@Param('roomId') roomId: string, @Body() body: unknown): Promise<{ token: string }> {
+    const nickname = (body as { nickname?: unknown } | undefined)?.nickname;
+    // A missing nickname is refused like an empty one.
+    const result = await this.store.join(roomId, typeof nickname === 'string' ? nickname : '');
+    if (result === 'not-found') throw new NotFoundException();
+    if (result === 'room-full') throw new ConflictException('Room is full');
+    if (result === 'invalid-nickname') throw new BadRequestException('Invalid nickname');
+    this.feed.publish(roomId);
+    return result;
+  }
+
+  @Put(':roomId/mode')
+  async setMode(
+    @Param('roomId') roomId: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const mode = (body as { mode?: unknown } | undefined)?.mode;
+    if (!isDraftMode(mode)) throw new BadRequestException('Invalid mode');
+    this.answer(roomId, await this.store.setMode(roomId, tokenIn(authorization), mode));
+  }
+
+  @Post(':roomId/start')
+  async start(
+    @Param('roomId') roomId: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    this.answer(roomId, await this.store.start(roomId, tokenIn(authorization)));
+  }
+
   @Get(':roomId')
-  async find(@Param('roomId') roomId: string): Promise<{ roomId: string }> {
-    if (!(await this.store.exists(roomId))) throw new NotFoundException();
-    return { roomId };
+  async find(
+    @Param('roomId') roomId: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<{ roomId: string } & RoomView> {
+    const { room, viewer } = await this.findRoom(roomId, authorization);
+    // A player opening or reloading the room is activity. Anyone else opening the link isn't.
+    if (viewer !== undefined) await this.store.touch(roomId);
+    return { roomId, ...viewRoom(room, viewer, this.feed.connected(roomId)) };
+  }
+
+  /** Stays open for as long as a player's page does, and sends the room whenever it changes. */
+  @Sse(':roomId/events')
+  async events(
+    @Param('roomId') roomId: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<Observable<MessageEvent>> {
+    const { viewer } = await this.findRoom(roomId, authorization);
+    if (viewer === undefined) throw new ForbiddenException();
+    return new Observable((subscriber) =>
+      this.feed.open(roomId, {
+        seat: viewer,
+        send: (view) => subscriber.next({ data: { roomId, ...view } }),
+      }),
+    );
+  }
+
+  /** Tells the open pages about a change to the lobby, or says why there was none. */
+  private answer(roomId: string, refusal: StartRefusal | 'not-found' | undefined): void {
+    if (refusal === 'not-found') throw new NotFoundException();
+    if (refusal === 'not-creator') throw new ForbiddenException('Only the creator can do that');
+    if (refusal === 'started') throw new ConflictException('The draft has started');
+    if (refusal === 'no-opponent') throw new ConflictException('There is no opponent yet');
+    this.feed.publish(roomId);
+  }
+
+  private async findRoom(roomId: string, authorization: string | undefined) {
+    const found = await this.store.find(roomId, tokenIn(authorization));
+    if (!found) throw new NotFoundException();
+    return found;
   }
 }
