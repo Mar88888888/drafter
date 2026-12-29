@@ -84,12 +84,18 @@ function generate(position: Position, random: RandomIndex): Card {
   return { position, conditions };
 }
 
-/** Five different rule cards for a position. */
-export function generateCards(position: Position, random: RandomIndex): Card[] {
+/** The same for two cards with the same conditions, however their fields are ordered. */
+const key = (card: Card): string =>
+  JSON.stringify(card.conditions.map((condition) => Object.entries(condition).sort()));
+
+/** Five different rule cards for a position, none of them the same as `without`. */
+export function generateCards(position: Position, random: RandomIndex, without?: Card): Card[] {
+  // A stored card comes back with its fields in another order, hence the key.
+  const excluded = without && key(without);
   const cards = new Map<string, Card>();
   while (cards.size < CARDS) {
     const card = generate(position, random);
-    cards.set(JSON.stringify(card), card);
+    if (key(card) !== excluded) cards.set(key(card), card);
   }
   return [...cards.values()];
 }

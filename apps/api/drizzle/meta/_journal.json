@@ -36,6 +36,13 @@
       "when": 1798554044743,
       "tag": "0004_silent_black_crow",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798556044058,
+      "tag": "0005_perpetual_riptide",
+      "breakpoints": true
     }
   ]
 }

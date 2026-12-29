@@ -14,6 +14,14 @@ export interface SquadView {
   formation: string;
   /** In the order of the formation's positions. */
   cards: readonly Card[];
+  /** The open swap requests, by position. */
+  swaps?: Readonly<Record<number, SwapView>>;
+}
+
+export interface SwapView {
+  approved: boolean;
+  /** The five cards to choose from. Only the squad's owner gets them. */
+  cards?: readonly Card[];
 }
 
 /** What a player may know about the draft once it has started. */
@@ -47,6 +55,8 @@ export interface Room {
   mode: DraftMode;
   /** Whether the creator has started the draft. */
   started: boolean;
+  /** Set once a score has been entered. */
+  scoreEntered?: boolean;
 }
 
 export type JoinRefusal = 'room-full' | 'invalid-nickname';
@@ -82,12 +92,24 @@ export function createRoom(nickname: string): Room | null {
   return parsed === null ? null : { players: [{ nickname: parsed }], mode: 'own', started: false };
 }
 
+/** The open requests of a squad, without the offered cards unless the viewer owns it. */
+function viewSwaps(squad: ReadonlyMap<number, Slot> | undefined, owned: boolean) {
+  const open = [...(squad ?? [])].flatMap(([index, { swap }]) =>
+    swap
+      ? [[index, { approved: !!swap.cards, ...(owned && swap.cards && { cards: swap.cards }) }]]
+      : [],
+  );
+  return open.length > 0 ? (Object.fromEntries(open) as Record<number, SwapView>) : undefined;
+}
+
 /** Both squads as the viewer's own and the opponent's, or undefined while one isn't full. */
 function completedDraft(room: Room, viewer: number, squads: Squads): DraftView['completed'] {
   const full = [0, 1].map((seat): SquadView | undefined => {
     const formation = room.players[seat]?.formation;
     const cards = viewSlots(squads[seat]).flatMap(({ card }) => card ?? []);
-    return formation !== undefined && cards.length === 11 ? { formation, cards } : undefined;
+    if (formation === undefined || cards.length !== 11) return undefined;
+    const swaps = viewSwaps(squads[seat], seat === viewer);
+    return { formation, cards, ...(swaps && { swaps }) };
   });
   const [own, opponent] = [full[viewer], full[1 - viewer]];
   return own && opponent ? { own, opponent } : undefined;
