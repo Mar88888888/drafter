@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { viewRoom } from './room.ts';
 
-const alone = { players: [{ nickname: 'Alex' }] };
-const full = { players: [{ nickname: 'Alex' }, { nickname: 'Sam' }] };
+const alone = { players: [{ nickname: 'Alex' }], mode: 'own' as const, started: false };
+const full = {
+  players: [{ nickname: 'Alex' }, { nickname: 'Sam' }],
+  mode: 'own' as const,
+  started: false,
+};
 
 describe('opponentOffline', () => {
   it('FTR-ROOM-3-S4-T1 is true when the opponent has no page open', () => {

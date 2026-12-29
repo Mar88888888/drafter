@@ -1,3 +1,5 @@
+import type { DraftMode } from './lobby.ts';
+
 export interface Player {
   nickname: string;
 }
@@ -5,13 +7,23 @@ export interface Player {
 export interface Room {
   /** The creator first. */
   players: readonly Player[];
+  mode: DraftMode;
+  /** Whether the creator has started the draft. */
+  started: boolean;
 }
 
 export type JoinRefusal = 'room-full' | 'invalid-nickname';
 
 /** What one person may know about a room. */
 export type RoomView =
-  | { status: 'player'; opponent: string | null; opponentOffline: boolean }
+  | {
+      status: 'player';
+      opponent: string | null;
+      opponentOffline: boolean;
+      creator: boolean;
+      mode: DraftMode;
+      started: boolean;
+    }
   | { status: 'open' }
   | { status: 'full' };
 
@@ -29,7 +41,7 @@ function parseNickname(nickname: string): string | null {
 /** A new room with its creator in it, or null if the nickname isn't valid. */
 export function createRoom(nickname: string): Room | null {
   const parsed = parseNickname(nickname);
-  return parsed === null ? null : { players: [{ nickname: parsed }] };
+  return parsed === null ? null : { players: [{ nickname: parsed }], mode: 'own', started: false };
 }
 
 /** The room with the newcomer in it, or why they can't join. */
@@ -37,7 +49,7 @@ export function joinRoom(room: Room, nickname: string): Room | JoinRefusal {
   if (room.players.length >= MAX_PLAYERS) return 'room-full';
   const parsed = parseNickname(nickname);
   if (parsed === null) return 'invalid-nickname';
-  return { players: [...room.players, { nickname: parsed }] };
+  return { ...room, players: [...room.players, { nickname: parsed }] };
 }
 
 /**
@@ -57,5 +69,8 @@ export function viewRoom(
     status: 'player',
     opponent: room.players[index]?.nickname ?? null,
     opponentOffline: index !== -1 && !connected.has(index),
+    creator: viewer === 0,
+    mode: room.mode,
+    started: room.started,
   };
 }

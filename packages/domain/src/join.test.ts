@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { joinRoom, viewRoom } from './room.ts';
 
-const alone = { players: [{ nickname: 'Alex' }] };
-const full = { players: [{ nickname: 'Alex' }, { nickname: 'Sam' }] };
+const alone = { players: [{ nickname: 'Alex' }], mode: 'own' as const, started: false };
+const full = {
+  players: [{ nickname: 'Alex' }, { nickname: 'Sam' }],
+  mode: 'own' as const,
+  started: false,
+};
 
 describe('joinRoom', () => {
   it('FTR-ROOM-2-S1-T1 adds the second player after the creator', () => {
@@ -12,6 +16,8 @@ describe('joinRoom', () => {
   it('FTR-ROOM-2-S1-T2 lets both players have the same nickname', () => {
     expect(joinRoom(alone, 'Alex')).toEqual({
       players: [{ nickname: 'Alex' }, { nickname: 'Alex' }],
+      mode: 'own',
+      started: false,
     });
   });
 

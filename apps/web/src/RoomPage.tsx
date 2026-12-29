@@ -1,6 +1,7 @@
 import type { RoomView } from '@drafter/domain';
 import { useCallback, useEffect, useState } from 'react';
 import { JoinRoom } from './JoinRoom.tsx';
+import { Lobby } from './Lobby.tsx';
 import { loadToken } from './token.ts';
 import { watchRoom } from './watchRoom.ts';
 
@@ -69,6 +70,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
             {room.opponent === null ? 'Waiting for your opponent.' : `Opponent: ${room.opponent}`}
           </p>
           {room.opponentOffline && <p>Your opponent is offline.</p>}
+          <Lobby roomId={roomId} room={room} onChanged={load} />
         </>
       );
   }

@@ -11,12 +11,22 @@ import {
   NotFoundException,
   Param,
   Post,
+  Put,
   Sse,
 } from '@nestjs/common';
-import { createRoom, viewRoom, type RoomView } from '@drafter/domain';
+import {
+  createRoom,
+  isDraftMode,
+  viewRoom,
+  type RoomView,
+  type StartRefusal,
+} from '@drafter/domain';
 import { Observable } from 'rxjs';
 import { RoomFeed } from './room.feed.ts';
 import { RoomStore } from './room.store.ts';
+
+const tokenIn = (authorization: string | undefined): string | undefined =>
+  authorization?.replace(/^Bearer /, '');
 
 @Controller('rooms')
 export class RoomsController {
@@ -49,6 +59,25 @@ export class RoomsController {
     return result;
   }
 
+  @Put(':roomId/mode')
+  async setMode(
+    @Param('roomId') roomId: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const mode = (body as { mode?: unknown } | undefined)?.mode;
+    if (!isDraftMode(mode)) throw new BadRequestException('Invalid mode');
+    this.answer(roomId, await this.store.setMode(roomId, tokenIn(authorization), mode));
+  }
+
+  @Post(':roomId/start')
+  async start(
+    @Param('roomId') roomId: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    this.answer(roomId, await this.store.start(roomId, tokenIn(authorization)));
+  }
+
   @Get(':roomId')
   async find(
     @Param('roomId') roomId: string,
@@ -76,8 +105,17 @@ export class RoomsController {
     );
   }
 
+  /** Tells the open pages about a change to the lobby, or says why there was none. */
+  private answer(roomId: string, refusal: StartRefusal | 'not-found' | undefined): void {
+    if (refusal === 'not-found') throw new NotFoundException();
+    if (refusal === 'not-creator') throw new ForbiddenException('Only the creator can do that');
+    if (refusal === 'started') throw new ConflictException('The draft has started');
+    if (refusal === 'no-opponent') throw new ConflictException('There is no opponent yet');
+    this.feed.publish(roomId);
+  }
+
   private async findRoom(roomId: string, authorization: string | undefined) {
-    const found = await this.store.find(roomId, authorization?.replace(/^Bearer /, ''));
+    const found = await this.store.find(roomId, tokenIn(authorization));
     if (!found) throw new NotFoundException();
     return found;
   }
