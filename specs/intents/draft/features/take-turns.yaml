@@ -1,6 +1,6 @@
 id: FTR-DRAFT-1
 intent: INT-DRAFT
-title: 'Start the draft and draft in parallel'
+title: 'Draft in parallel'
 status: approved
 statements:
   - id: FTR-DRAFT-1-S3
@@ -10,60 +10,6 @@ statements:
         given: 'A room contains only its creator'
         when: 'The creator tries to pick a card'
         then: 'The pick is rejected'
-        verify:
-          - type: test
-  - id: FTR-DRAFT-1-S4
-    text: 'The system must select own-team mode for a new room.'
-    test_cases:
-      - id: FTR-DRAFT-1-S4-T1
-        given: 'Someone has entered a valid nickname'
-        when: 'They create a room'
-        then: "The room's mode is own team"
-        verify:
-          - type: test
-  - id: FTR-DRAFT-1-S5
-    text: "The system must let the creator choose own-team mode or opponent's-team mode until the draft starts."
-    test_cases:
-      - id: FTR-DRAFT-1-S5-T1
-        given: 'The draft has not started'
-        when: "The creator chooses opponent's-team mode"
-        then: "Both players see that the mode is opponent's team"
-        verify:
-          - type: test
-      - id: FTR-DRAFT-1-S5-T2
-        given: 'The draft has started'
-        when: 'The creator tries to change the mode'
-        then: 'The change is rejected and the mode stays the same'
-        verify:
-          - type: test
-  - id: FTR-DRAFT-1-S6
-    text: 'The system must reject a mode change from the second player.'
-    test_cases:
-      - id: FTR-DRAFT-1-S6-T1
-        given: 'A room has two players and the draft has not started'
-        when: 'The second player tries to change the mode'
-        then: 'The change is rejected'
-        verify:
-          - type: test
-  - id: FTR-DRAFT-1-S7
-    text: 'The system must start the draft when the creator presses Start and both players are in the room.'
-    test_cases:
-      - id: FTR-DRAFT-1-S7-T1
-        given: 'A room has two players'
-        when: 'The creator presses Start'
-        then: 'The draft starts for both players'
-        verify:
-          - type: test
-      - id: FTR-DRAFT-1-S7-T2
-        given: 'A room has two players'
-        when: 'The second player tries to start the draft'
-        then: 'The draft does not start'
-        verify:
-          - type: test
-      - id: FTR-DRAFT-1-S7-T3
-        given: 'A room contains only its creator'
-        when: 'The creator tries to start the draft'
-        then: 'The draft does not start'
         verify:
           - type: test
   - id: FTR-DRAFT-1-S8
@@ -146,16 +92,13 @@ considerations:
   - id: FTR-DRAFT-1-C4
     kind: decision
     text: 'There are no turns, so a player whose picks are finished just waits for the other one.'
-  - id: FTR-DRAFT-1-C5
-    kind: decision
-    text: "The creator chooses the mode in the lobby and presses Start. Own team is selected at first. In own-team mode each player drafts rules for their own squad, in opponent's-team mode for the other's. Keeping or forcing single cards (the former FTR-DRAFT-3) is dropped."
   - id: FTR-DRAFT-1-C6
     kind: decision
     text: 'A player sees only the picks they make themselves until both drafts are finished, even if they finish first.'
 diagrams:
   - id: FTR-DRAFT-1-D1
     title: 'Draft states'
-    explains: [FTR-DRAFT-1-S3, FTR-DRAFT-1-S7, FTR-DRAFT-1-S13]
+    explains: [FTR-DRAFT-1-S3, FTR-DRAFT-1-S13]
     mermaid: |
       stateDiagram-v2
         [*] --> Lobby

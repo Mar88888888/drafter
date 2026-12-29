@@ -1,0 +1,63 @@
+id: FTR-DRAFT-6
+intent: INT-DRAFT
+title: 'Choose the mode and start the draft'
+status: approved
+statements:
+  - id: FTR-DRAFT-6-S1
+    text: 'The system must select own-team mode for a new room.'
+    test_cases:
+      - id: FTR-DRAFT-6-S1-T1
+        given: 'Someone has entered a valid nickname'
+        when: 'They create a room'
+        then: "The room's mode is own team"
+        verify:
+          - type: test
+  - id: FTR-DRAFT-6-S2
+    text: "The system must let the creator choose own-team mode or opponent's-team mode until the draft starts."
+    test_cases:
+      - id: FTR-DRAFT-6-S2-T1
+        given: 'The draft has not started'
+        when: "The creator chooses opponent's-team mode"
+        then: "Both players see that the mode is opponent's team"
+        verify:
+          - type: test
+      - id: FTR-DRAFT-6-S2-T2
+        given: 'The draft has started'
+        when: 'The creator tries to change the mode'
+        then: 'The change is rejected and the mode stays the same'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-6-S3
+    text: 'The system must reject a mode change from the second player.'
+    test_cases:
+      - id: FTR-DRAFT-6-S3-T1
+        given: 'A room has two players and the draft has not started'
+        when: 'The second player tries to change the mode'
+        then: 'The change is rejected'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-6-S4
+    text: 'The system must start the draft when the creator presses Start and both players are in the room.'
+    test_cases:
+      - id: FTR-DRAFT-6-S4-T1
+        given: 'A room has two players'
+        when: 'The creator presses Start'
+        then: 'The draft starts for both players'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-6-S4-T2
+        given: 'A room has two players'
+        when: 'The second player tries to start the draft'
+        then: 'The draft does not start'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-6-S4-T3
+        given: 'A room contains only its creator'
+        when: 'The creator tries to start the draft'
+        then: 'The draft does not start'
+        verify:
+          - type: test
+considerations:
+  - id: FTR-DRAFT-6-C1
+    kind: decision
+    text: "The creator chooses the mode in the lobby and presses Start. Own team is selected at first. In own-team mode each player drafts rules for their own squad, in opponent's-team mode for the other's. Keeping or forcing single cards (the former FTR-DRAFT-3) is dropped."
