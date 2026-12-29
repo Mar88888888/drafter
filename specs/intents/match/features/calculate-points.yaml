@@ -25,27 +25,6 @@ statements:
         then: Each player has 1 point
         verify:
           - type: test
-  - id: FTR-MATCH-2-S6
-    text: 'The system must give a player task points equal to the difficulty of their task if they marked it as completed.'
-    test_cases:
-      - id: FTR-MATCH-2-S6-T1
-        given: 'A player marked their task as completed'
-        when: 'The points are calculated for a task of difficulty 1, 2 and 3'
-        then: 'The player gets 1, 2 and 3 task points'
-        verify:
-          - type: test
-      - id: FTR-MATCH-2-S6-T2
-        given: 'A player marked their task as not completed'
-        when: 'The points are calculated'
-        then: 'The player gets no task points'
-        verify:
-          - type: test
-      - id: FTR-MATCH-2-S6-T3
-        given: 'A player has no task'
-        when: 'The points are calculated'
-        then: 'The player gets no task points'
-        verify:
-          - type: test
   - id: FTR-MATCH-2-S8
     text: 'The system must calculate the points only once the score is confirmed and every player with a task has marked it.'
     test_cases:
@@ -61,6 +40,48 @@ statements:
         then: 'The match points are available'
         verify:
           - type: test
+  - id: FTR-MATCH-2-S9
+    text: 'The system must give a player 1 task point for a completed easy task and 3 for a completed hard task.'
+    test_cases:
+      - id: FTR-MATCH-2-S9-T1
+        given: 'A player marked an easy task as completed'
+        when: 'The points are calculated'
+        then: 'The player gets 1 task point'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S9-T2
+        given: 'A player marked a hard task as completed'
+        when: 'The points are calculated'
+        then: 'The player gets 3 task points'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S9-T3
+        given: 'A player marked their task as not completed'
+        when: 'The points are calculated'
+        then: 'The player gets no task points'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S9-T4
+        given: 'A player has no task'
+        when: 'The points are calculated'
+        then: 'The player gets no task points'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S10
+    text: 'The system must declare the player with more total points the winner in Drafter, and a draw if the totals are equal.'
+    test_cases:
+      - id: FTR-MATCH-2-S10-T1
+        given: 'Player A won the match with no task points, and player B lost it and completed a hard task'
+        when: 'The points are calculated'
+        then: 'Both have 3 points and the result in Drafter is a draw'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S10-T2
+        given: 'The match was drawn and only player A completed an easy task'
+        when: 'The points are calculated'
+        then: 'Player A wins in Drafter'
+        verify:
+          - type: test
 considerations:
   - id: FTR-MATCH-2-C1
     kind: decision
@@ -71,3 +92,6 @@ considerations:
   - id: FTR-MATCH-2-C3
     kind: decision
     text: Each match stands alone. One room is one match, with no running total in v1. See FTR-ROOM-1-C3.
+  - id: FTR-MATCH-2-C4
+    kind: decision
+    text: 'An easy task is worth 1 point and a hard task 3. A win is worth 3 points and a draw 1 each. Equal totals are a draw in Drafter, whatever the EA FC score was.'

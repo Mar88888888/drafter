@@ -1,50 +1,8 @@
 id: FTR-TASK-1
 intent: INT-TASK
-title: Choose one of three tasks
-status: draft
+title: Choose one of two tasks
+status: approved
 statements:
-  - id: FTR-TASK-1-S1
-    text: The system must deal three tasks to each player.
-    test_cases:
-      - id: FTR-TASK-1-S1-T1
-        given: A game in which no tasks have been dealt
-        when: The tasks are dealt
-        then: Each player has three different tasks to choose from
-        verify:
-          - type: test
-  - id: FTR-TASK-1-S2
-    text: The system must let each player keep one of the three tasks they were dealt.
-    test_cases:
-      - id: FTR-TASK-1-S2-T1
-        given: A player has been dealt three tasks
-        when: The player keeps one of them
-        then: That task is the player's only task
-        verify:
-          - type: test
-      - id: FTR-TASK-1-S2-T2
-        given: A player has been dealt three tasks
-        when: The player tries to keep a task they were not dealt
-        then: The choice is rejected and the player still has to choose
-        verify:
-          - type: test
-  - id: FTR-TASK-1-S3
-    text: The system must give every task a difficulty of 1, 2 or 3.
-    test_cases:
-      - id: FTR-TASK-1-S3-T1
-        given: The list of all tasks
-        when: Each task's difficulty is read
-        then: Every difficulty is 1, 2 or 3
-        verify:
-          - type: test
-  - id: FTR-TASK-1-S4
-    text: 'The system must deal each player one task of each difficulty.'
-    test_cases:
-      - id: FTR-TASK-1-S4-T1
-        given: 'Tasks are on and both squads are full'
-        when: 'The tasks are dealt'
-        then: 'Each player has one task of difficulty 1, one of 2 and one of 3'
-        verify:
-          - type: test
   - id: FTR-TASK-1-S5
     text: 'The system must not deal tasks until both squads have 11 rule cards.'
     test_cases:
@@ -59,7 +17,7 @@ statements:
     test_cases:
       - id: FTR-TASK-1-S6-T1
         given: 'A player has kept a task'
-        when: 'They try to keep another of the three'
+        when: 'They try to keep the other one'
         then: 'The change is rejected and the kept task stays'
         verify:
           - type: test
@@ -77,23 +35,96 @@ statements:
     test_cases:
       - id: FTR-TASK-1-S8-T1
         given: 'Tasks are on and both squads are full'
-        when: 'A player looks at their three tasks'
+        when: 'A player looks at their two tasks'
         then: 'Each shows its difficulty'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S9
+    text: 'The system must deal each player two different tasks, one easy and one hard.'
+    test_cases:
+      - id: FTR-TASK-1-S9-T1
+        given: 'Tasks are on and both squads are full and no tasks have been dealt'
+        when: 'The tasks are dealt'
+        then: 'Each player has one easy task and one hard task to choose from'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S10
+    text: 'The system must let each player keep one of the two tasks they were dealt.'
+    test_cases:
+      - id: FTR-TASK-1-S10-T1
+        given: 'A player has been dealt two tasks'
+        when: 'The player keeps one of them'
+        then: "That task is the player's only task"
+        verify:
+          - type: test
+      - id: FTR-TASK-1-S10-T2
+        given: 'A player has been dealt two tasks'
+        when: 'The player tries to keep a task they were not dealt'
+        then: 'The choice is rejected and the player still has to choose'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S11
+    text: 'The system must give every task a difficulty of easy or hard.'
+    test_cases:
+      - id: FTR-TASK-1-S11-T1
+        given: 'The list of all tasks'
+        when: "Each task's difficulty is read"
+        then: 'Every difficulty is easy or hard'
         verify:
           - type: test
 considerations:
   - id: FTR-TASK-1-C1
-    kind: question
-    text: Which tasks exist, and how difficult is each one? The only known example is "score a chip".
+    kind: decision
+    text: |-
+      The tasks for FC 27. IDs are stable. An easy task is worth 1 point and a hard task 3.
+      Rules:
+        - Own goals and penalty shoot-outs never count.
+        - Extra time counts, except where a task names a half or a minute.
+        - Minutes are the in-game clock. Statistics are read from the final match screen.
+      Easy:
+        E01: Score the first goal of the match
+        E02: Score with a midfielder (CDM, CM, CAM, RM or LM in your formation)
+        E03: Score with a substitute
+        E04: Score with a player's weaker foot
+        E05: Score with an outside-of-the-foot shot
+        E06: Score from outside the box
+        E07: Score 2 goals with the same player
+        E08: Have three different goalscorers
+        E09: Finish with more possession than your opponent
+        E10: Finish with at least 120 passes
+        E11: Finish without a yellow or red card
+        E12: Win at least 5 corners
+      Hard:
+        H01: Score with a chip shot
+        H02: Score directly from a free kick
+        H03: Score with a bicycle or scissor kick
+        H04: Score with a header
+        H05: Score a hat-trick with one player
+        H06: Score with a defender (RB, CB or LB in your formation) in open play, not from a set piece
+        H07: Score from a corner, before the opponent clears the ball
+        H08: Score after running from your own half with one player, without passing
+        H09: Score 2 goals from outside the box
+        H10: Score 2 goals within 10 minutes of each other
+        H11: Score before the 15th minute
+        H12: Don't concede in the first half
   - id: FTR-TASK-1-C2
     kind: decision
     text: 'Tasks are dealt after the draft, once both squads are full.'
   - id: FTR-TASK-1-C3
     kind: decision
-    text: "Each player's three are dealt independently, so both can be dealt, and keep, the same task."
+    text: "Each player's two are dealt independently, so both can be dealt, and keep, the same task."
   - id: FTR-TASK-1-C4
     kind: decision
     text: 'A choice is final. A player who has not chosen when a score is entered has no task and can get no task points.'
   - id: FTR-TASK-1-C5
     kind: decision
-    text: 'A player sees the difficulty of each task. Each gets one task of difficulty 1, 2 and 3.'
+    text: 'A player sees the difficulty of each task. Each gets one easy and one hard task. There is no medium difficulty.'
+  - id: FTR-TASK-1-C6
+    kind: decision
+    text: 'A task must be possible to complete in a match the player loses. No task may require a win, a clean sheet for the whole match or a goal margin.'
+  - id: FTR-TASK-1-C7
+    kind: decision
+    text: 'Tasks are versioned data with stable IDs, not written into the game logic.'
+  - id: FTR-TASK-1-C8
+    kind: decision
+    text: 'Players do not change their formation during the match, so "in your formation" means the drafted formation.'

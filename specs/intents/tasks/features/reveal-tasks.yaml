@@ -1,7 +1,7 @@
 id: FTR-TASK-5
 intent: INT-TASK
 title: Reveal the tasks
-status: draft
+status: approved
 statements:
   - id: FTR-TASK-5-S4
     text: 'The system must reveal both tasks and both claims together once the score is confirmed and every player with a task has marked it.'
@@ -24,13 +24,13 @@ statements:
         then: "Both players see player A's task and claim"
         verify:
           - type: test
-  - id: FTR-TASK-5-S5
-    text: 'The system must show at the reveal the three tasks each player was dealt, with the kept one marked.'
+  - id: FTR-TASK-5-S6
+    text: 'The system must show at the reveal the two tasks each player was dealt, with the kept one marked.'
     test_cases:
-      - id: FTR-TASK-5-S5-T1
+      - id: FTR-TASK-5-S6-T1
         given: 'Both players have kept and marked a task'
         when: 'The tasks are revealed'
-        then: "Each player sees the other's three tasks and which one was kept"
+        then: "Each player sees the other's two tasks and which one was kept"
         verify:
           - type: test
 considerations:
