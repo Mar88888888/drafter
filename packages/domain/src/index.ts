@@ -1,3 +1,4 @@
+export { expiryCutoff } from './expiry.ts';
 export {
   createRoom,
   joinRoom,

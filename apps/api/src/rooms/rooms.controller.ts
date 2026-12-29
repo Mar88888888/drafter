@@ -55,6 +55,8 @@ export class RoomsController {
     @Headers('authorization') authorization?: string,
   ): Promise<{ roomId: string } & RoomView> {
     const { room, viewer } = await this.findRoom(roomId, authorization);
+    // A player opening or reloading the room is activity. Anyone else opening the link isn't.
+    if (viewer !== undefined) await this.store.touch(roomId);
     return { roomId, ...viewRoom(room, viewer, this.feed.connected(roomId)) };
   }
 

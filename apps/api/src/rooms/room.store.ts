@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { joinRoom, type JoinRefusal, type Room } from '@drafter/domain';
-import { asc, eq } from 'drizzle-orm';
+import { expiryCutoff, joinRoom, type JoinRefusal, type Room } from '@drafter/domain';
+import { and, asc, eq, lte } from 'drizzle-orm';
+import { CLOCK, type Clock } from '../clock.ts';
 import { DATABASE, type Database } from '../db/database.ts';
 import { players, rooms } from '../db/schema.ts';
 
@@ -23,8 +24,27 @@ const isTaken = (error: unknown): boolean =>
 export class RoomStore {
   private readonly database: Database;
 
-  constructor(@Inject(DATABASE) database: Database) {
+  private readonly now: Clock;
+
+  constructor(@Inject(DATABASE) database: Database, @Inject(CLOCK) now: Clock) {
     this.database = database;
+    this.now = now;
+  }
+
+  /** Deletes the expired rooms, or only that one if it has expired. Players go with their room. */
+  async deleteExpired(roomId?: string): Promise<void> {
+    const expired = lte(rooms.lastActivityAt, expiryCutoff(this.now()));
+    await this.database
+      .delete(rooms)
+      .where(roomId === undefined ? expired : and(eq(rooms.id, roomId), expired));
+  }
+
+  /** Records that a player did something in the room just now. */
+  async touch(roomId: string): Promise<void> {
+    await this.database
+      .update(rooms)
+      .set({ lastActivityAt: this.now() })
+      .where(eq(rooms.id, roomId));
   }
 
   /** Stores a new room and returns its ID and the creator's secret token. */
@@ -32,7 +52,7 @@ export class RoomStore {
     const roomId = randomRoomId();
     const token = randomToken();
     await this.database.transaction(async (transaction) => {
-      await transaction.insert(rooms).values({ id: roomId });
+      await transaction.insert(rooms).values({ id: roomId, lastActivityAt: this.now() });
       await transaction.insert(players).values(
         room.players.map(({ nickname }, index) => ({
           roomId,
@@ -50,6 +70,7 @@ export class RoomStore {
     roomId: string,
     token?: string,
   ): Promise<{ room: Room; viewer: number | undefined } | null> {
+    await this.deleteExpired(roomId);
     const found = await this.database
       .select()
       .from(players)
@@ -88,6 +109,7 @@ export class RoomStore {
       if (isTaken(error)) return 'room-full';
       throw error;
     }
+    await this.touch(roomId);
     return { token };
   }
 }
