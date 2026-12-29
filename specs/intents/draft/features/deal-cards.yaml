@@ -1,7 +1,7 @@
 id: FTR-DRAFT-2
 intent: INT-DRAFT
 title: 'Deal five rule cards for a position'
-status: approved
+status: implemented
 statements:
   - id: FTR-DRAFT-2-S4
     text: 'The system must let the player who drafts a squad choose which empty position to fill next.'

@@ -1,39 +1,39 @@
-import { FORMATIONS, type DraftView } from '@drafter/domain';
+import { FORMATIONS, type DraftMode, type DraftView } from '@drafter/domain';
 import { useState } from 'react';
 import { sendToRoom } from './sendToRoom.ts';
+import { Squad } from './Squad.tsx';
 
 interface Props {
   roomId: string;
   draft: DraftView;
+  mode: DraftMode;
   opponent: string | null;
   onChanged: () => void;
 }
 
 const formationById = (id: string) => FORMATIONS.find((formation) => formation.id === id);
 
-function Positions({ title, id }: { title: string; id: string }) {
-  const formation = formationById(id);
-  if (!formation) return null;
-  const label = `${title}: ${formation.name}`;
-  return (
-    <>
-      <h2>{label}</h2>
-      <ul aria-label={label}>
-        {formation.positions.map((position, index) => (
-          <li key={index}>{position}</li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-export function Formations({ roomId, draft, opponent, onChanged }: Props) {
+export function Formations({ roomId, draft, mode, opponent, onChanged }: Props) {
   const [failed, setFailed] = useState(false);
 
   async function choose(formation: string) {
     setFailed(false);
     if (!(await sendToRoom(roomId, 'formation', 'PUT', { formation }))) setFailed(true);
     onChanged();
+  }
+
+  function squad(title: string, id: string, drafted: boolean) {
+    const formation = formationById(id);
+    if (!formation) return null;
+    return (
+      <Squad
+        roomId={roomId}
+        label={`${title}: ${formation.name}`}
+        positions={formation.positions}
+        slots={drafted ? draft.slots : undefined}
+        onChanged={onChanged}
+      />
+    );
   }
 
   return (
@@ -49,11 +49,10 @@ export function Formations({ roomId, draft, opponent, onChanged }: Props) {
           <p>You can't change it later.</p>
         </>
       ) : (
-        <Positions title="Your formation" id={draft.formation} />
+        squad('Your formation', draft.formation, mode === 'own')
       )}
-      {draft.opponentFormation !== null && (
-        <Positions title={`${opponent}'s formation`} id={draft.opponentFormation} />
-      )}
+      {draft.opponentFormation !== null &&
+        squad(`${opponent}'s formation`, draft.opponentFormation, mode === 'opponent')}
       {failed && <p role="alert">That did not work. Try again.</p>}
     </>
   );

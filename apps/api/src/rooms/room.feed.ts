@@ -53,9 +53,10 @@ export class RoomFeed {
     if (!this.pages.has(roomId)) return;
     const found = await this.store.find(roomId);
     if (!found) return;
+    const squads = await this.store.squads(roomId);
     const connected = this.connected(roomId);
     for (const page of this.pages.get(roomId) ?? []) {
-      page.send(viewRoom(found.room, page.seat, connected));
+      page.send(viewRoom(found.room, page.seat, connected, squads));
     }
   }
 }

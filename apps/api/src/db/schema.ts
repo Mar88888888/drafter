@@ -1,7 +1,9 @@
+import type { Card } from '@drafter/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -38,4 +40,19 @@ export const players = pgTable(
     primaryKey({ columns: [table.roomId, table.seat] }),
     check('players_seat_check', sql`${table.seat} in (1, 2)`),
   ],
+);
+
+/** A position of a squad that has cards. `seat` is the player whose squad it is. */
+export const slots = pgTable(
+  'slots',
+  {
+    roomId: text('room_id')
+      .notNull()
+      .references(() => rooms.id, { onDelete: 'cascade' }),
+    seat: smallint('seat').notNull(),
+    slot: smallint('slot').notNull(),
+    offered: jsonb('offered').$type<Card[]>().notNull(),
+    picked: smallint('picked'),
+  },
+  (table) => [primaryKey({ columns: [table.roomId, table.seat, table.slot] })],
 );

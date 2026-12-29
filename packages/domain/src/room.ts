@@ -1,4 +1,5 @@
 import type { DraftMode } from './lobby.ts';
+import { draftedSeat, type Slot, type SlotView } from './picking.ts';
 
 export interface Player {
   nickname: string;
@@ -13,6 +14,21 @@ export interface DraftView {
   formation: string | null;
   /** The formation of the squad the player drafts for the opponent. Null in own-team mode. */
   opponentFormation: string | null;
+  /** The 11 positions of the squad the player drafts, once its owner has chosen a formation. */
+  slots?: readonly SlotView[];
+}
+
+/** The positions of each player's squad that have cards, by player and then by position. */
+export type Squads = readonly (ReadonlyMap<number, Slot> | undefined)[];
+
+function viewSlots(squad: ReadonlyMap<number, Slot> | undefined): SlotView[] {
+  return Array.from({ length: 11 }, (_, index) => {
+    const slot = squad?.get(index);
+    if (!slot) return {};
+    return slot.picked === undefined
+      ? { offered: slot.offered }
+      : { card: slot.offered[slot.picked]! };
+  });
 }
 
 export interface Room {
@@ -72,6 +88,7 @@ export function viewRoom(
   room: Room,
   viewer: number | undefined,
   connected: ReadonlySet<number> = new Set(),
+  squads: Squads = [],
 ): RoomView {
   if (viewer === undefined) {
     return { status: room.players.length < MAX_PLAYERS ? 'open' : 'full' };
@@ -90,6 +107,10 @@ export function viewRoom(
         formation: room.players[viewer]?.formation ?? null,
         opponentFormation:
           room.mode === 'opponent' ? (room.players[index]?.formation ?? null) : null,
+        // Only the squad this player drafts: the other one's cards stay with its drafter.
+        ...(room.players[draftedSeat(room, viewer)]?.formation !== undefined && {
+          slots: viewSlots(squads[draftedSeat(room, viewer)]),
+        }),
       },
     }),
   };
