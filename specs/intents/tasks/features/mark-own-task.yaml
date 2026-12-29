@@ -1,7 +1,7 @@
 id: FTR-TASK-3
 intent: INT-TASK
 title: Mark your own task
-status: draft
+status: approved
 statements:
   - id: FTR-TASK-3-S1
     text: The system must let each player mark their own task as completed or not completed.
