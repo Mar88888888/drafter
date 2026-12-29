@@ -45,13 +45,22 @@ statements:
         then: Player A is told that player B has a task
         verify:
           - type: test
+  - id: FTR-TASK-2-S5
+    text: "The system must show a player the difficulty of the opponent's task once the opponent has kept one."
+    test_cases:
+      - id: FTR-TASK-2-S5-T1
+        given: 'Player B has kept a task of difficulty 3 and the reveal has not happened'
+        when: 'Player A looks at the room'
+        then: "Player A sees that player B's task has difficulty 3, and not which task it is"
+        verify:
+          - type: test
 considerations:
   - id: FTR-TASK-2-C1
-    kind: question
-    text: Are the two tasks a player didn't keep ever shown to the opponent, for example at the reveal?
+    kind: decision
+    text: 'The two tasks a player did not keep are shown to the opponent at the reveal.'
   - id: FTR-TASK-2-C2
-    kind: question
-    text: May the opponent learn the difficulty of the task before the reveal?
+    kind: decision
+    text: 'Before the reveal the opponent sees the difficulty of a kept task, but not the task.'
   - id: FTR-TASK-2-C3
     kind: risk
     text: >-

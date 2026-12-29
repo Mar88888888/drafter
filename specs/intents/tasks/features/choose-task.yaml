@@ -36,19 +36,64 @@ statements:
         then: Every difficulty is 1, 2 or 3
         verify:
           - type: test
+  - id: FTR-TASK-1-S4
+    text: 'The system must deal each player one task of each difficulty.'
+    test_cases:
+      - id: FTR-TASK-1-S4-T1
+        given: 'Secret tasks are on and both squads are full'
+        when: 'The tasks are dealt'
+        then: 'Each player has one task of difficulty 1, one of 2 and one of 3'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S5
+    text: 'The system must not deal tasks until both squads have 11 rule cards.'
+    test_cases:
+      - id: FTR-TASK-1-S5-T1
+        given: 'Secret tasks are on and one squad is not full'
+        when: 'A player asks for the room'
+        then: 'They have no tasks to choose from'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S6
+    text: 'The system must reject a change of task once a player has kept one.'
+    test_cases:
+      - id: FTR-TASK-1-S6-T1
+        given: 'A player has kept a task'
+        when: 'They try to keep another of the three'
+        then: 'The change is rejected and the kept task stays'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S7
+    text: 'The system must reject a choice of task once a score has been entered.'
+    test_cases:
+      - id: FTR-TASK-1-S7-T1
+        given: 'A player has not chosen and a score has been entered'
+        when: 'They try to keep a task'
+        then: 'The choice is rejected and they have no task'
+        verify:
+          - type: test
+  - id: FTR-TASK-1-S8
+    text: 'The system must show a player the difficulty of each task they were dealt.'
+    test_cases:
+      - id: FTR-TASK-1-S8-T1
+        given: 'Secret tasks are on and both squads are full'
+        when: 'A player looks at their three tasks'
+        then: 'Each shows its difficulty'
+        verify:
+          - type: test
 considerations:
   - id: FTR-TASK-1-C1
     kind: question
     text: Which tasks exist, and how difficult is each one? The only known example is "score a chip".
   - id: FTR-TASK-1-C2
-    kind: question
-    text: Are tasks dealt before, during or after the draft?
+    kind: decision
+    text: 'Tasks are dealt after the draft, once both squads are full.'
   - id: FTR-TASK-1-C3
-    kind: question
-    text: Can both players be dealt, or keep, the same task?
+    kind: decision
+    text: "Each player's three are dealt independently, so both can be dealt, and keep, the same task."
   - id: FTR-TASK-1-C4
-    kind: question
-    text: Can a player change their choice, and until when?
+    kind: decision
+    text: 'A choice is final. A player who has not chosen when a score is entered has no task and can get no task points.'
   - id: FTR-TASK-1-C5
-    kind: question
-    text: Does the player see each task's difficulty when choosing?
+    kind: decision
+    text: 'A player sees the difficulty of each task. Each gets one task of difficulty 1, 2 and 3.'

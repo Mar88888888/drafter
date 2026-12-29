@@ -1,0 +1,51 @@
+id: FTR-TASK-6
+intent: INT-TASK
+title: Turn secret tasks on or off
+status: draft
+statements:
+  - id: FTR-TASK-6-S1
+    text: 'The system must turn secret tasks off for a new room.'
+    test_cases:
+      - id: FTR-TASK-6-S1-T1
+        given: 'Someone has entered a valid nickname'
+        when: 'They create a room'
+        then: 'Secret tasks are off'
+        verify:
+          - type: test
+  - id: FTR-TASK-6-S2
+    text: 'The system must let the creator turn secret tasks on or off until the draft starts.'
+    test_cases:
+      - id: FTR-TASK-6-S2-T1
+        given: 'The draft has not started'
+        when: 'The creator turns secret tasks on'
+        then: 'Both players see that tasks are on'
+        verify:
+          - type: test
+      - id: FTR-TASK-6-S2-T2
+        given: 'The draft has started'
+        when: 'The creator tries to turn tasks on or off'
+        then: 'The change is rejected'
+        verify:
+          - type: test
+  - id: FTR-TASK-6-S3
+    text: 'The system must reject a change of the task setting from the second player.'
+    test_cases:
+      - id: FTR-TASK-6-S3-T1
+        given: 'A room has two players and the draft has not started'
+        when: 'The second player tries to turn tasks on'
+        then: 'The change is rejected'
+        verify:
+          - type: test
+  - id: FTR-TASK-6-S4
+    text: 'The system must not deal any task while secret tasks are off.'
+    test_cases:
+      - id: FTR-TASK-6-S4-T1
+        given: 'Secret tasks are off'
+        when: 'Both squads become full'
+        then: 'No player is dealt a task'
+        verify:
+          - type: test
+considerations:
+  - id: FTR-TASK-6-C1
+    kind: decision
+    text: 'Secret tasks are an optional extra. The creator chooses in the lobby; they are off unless turned on.'
