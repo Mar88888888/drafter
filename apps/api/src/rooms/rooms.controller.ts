@@ -18,6 +18,7 @@ import {
   createRoom,
   isDraftMode,
   viewRoom,
+  type PickRefusal,
   type RoomView,
   type StartRefusal,
 } from '@drafter/domain';
@@ -98,6 +99,28 @@ export class RoomsController {
     this.feed.publish(roomId);
   }
 
+  @Post(':roomId/slots/:slot/cards')
+  async offer(
+    @Param('roomId') roomId: string,
+    @Param('slot') slot: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    this.picked(roomId, await this.store.offer(roomId, tokenIn(authorization), Number(slot)));
+  }
+
+  @Put(':roomId/slots/:slot/card')
+  async pick(
+    @Param('roomId') roomId: string,
+    @Param('slot') slot: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const card = (body as { card?: unknown } | undefined)?.card;
+    const index = typeof card === 'number' ? card : Number.NaN;
+    const token = tokenIn(authorization);
+    this.picked(roomId, await this.store.pick(roomId, token, Number(slot), index));
+  }
+
   @Get(':roomId')
   async find(
     @Param('roomId') roomId: string,
@@ -106,7 +129,8 @@ export class RoomsController {
     const { room, viewer } = await this.findRoom(roomId, authorization);
     // A player opening or reloading the room is activity. Anyone else opening the link isn't.
     if (viewer !== undefined) await this.store.touch(roomId);
-    return { roomId, ...viewRoom(room, viewer, this.feed.connected(roomId)) };
+    const squads = await this.store.squads(roomId);
+    return { roomId, ...viewRoom(room, viewer, this.feed.connected(roomId), squads) };
   }
 
   /** Stays open for as long as a player's page does, and sends the room whenever it changes. */
@@ -131,6 +155,17 @@ export class RoomsController {
     if (refusal === 'not-creator') throw new ForbiddenException('Only the creator can do that');
     if (refusal === 'started') throw new ConflictException('The draft has started');
     if (refusal === 'no-opponent') throw new ConflictException('There is no opponent yet');
+    this.feed.publish(roomId);
+  }
+
+  /** Tells the open pages about new cards or a pick, or says why there was none. */
+  private picked(roomId: string, refusal: PickRefusal | 'not-found' | undefined): void {
+    if (refusal === 'not-found' || refusal === 'no-position') throw new NotFoundException();
+    if (refusal === 'not-player') throw new ForbiddenException();
+    if (refusal === 'not-offered') throw new BadRequestException('Card was not offered');
+    if (refusal === 'not-started') throw new ConflictException('The draft has not started');
+    if (refusal === 'no-formation') throw new ConflictException('No formation chosen yet');
+    if (refusal === 'filled') throw new ConflictException('The position has a card');
     this.feed.publish(roomId);
   }
 

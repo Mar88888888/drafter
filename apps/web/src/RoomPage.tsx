@@ -76,6 +76,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
             <Formations
               roomId={roomId}
               draft={room.draft}
+              mode={room.mode}
               opponent={room.opponent}
               onChanged={load}
             />

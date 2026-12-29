@@ -4,6 +4,9 @@ import {
   changeMode,
   chooseFormation,
   dealFormations,
+  draftedSeat,
+  offerCards,
+  pickCard,
   expiryCutoff,
   joinRoom,
   startDraft,
@@ -11,13 +14,16 @@ import {
   type FormationRefusal,
   type JoinRefusal,
   type ModeRefusal,
+  type PickRefusal,
   type Room,
+  type Slot,
+  type Squads,
   type StartRefusal,
 } from '@drafter/domain';
 import { and, asc, eq, isNull, lte } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../clock.ts';
 import { DATABASE, type Database } from '../db/database.ts';
-import { players, rooms } from '../db/schema.ts';
+import { players, rooms, slots } from '../db/schema.ts';
 
 const randomToken = (): string => randomBytes(32).toString('base64url');
 
@@ -107,6 +113,71 @@ export class RoomStore {
       },
       viewer: viewer === -1 ? undefined : viewer,
     };
+  }
+
+  /** The positions that have cards, for the squad of each player. */
+  async squads(roomId: string): Promise<Squads> {
+    const found = await this.database.select().from(slots).where(eq(slots.roomId, roomId));
+    const squads = [new Map<number, Slot>(), new Map<number, Slot>()];
+    for (const { seat, slot, offered, picked } of found) {
+      squads[seat - 1]!.set(slot, { offered, ...(picked !== null && { picked }) });
+    }
+    return squads;
+  }
+
+  /** Deals the cards for a position, unless it already has them. */
+  async offer(
+    roomId: string,
+    token: string | undefined,
+    slot: number,
+  ): Promise<PickRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const { room, viewer } = found;
+    const squads = await this.squads(roomId);
+    const owner = viewer === undefined ? 0 : draftedSeat(room, viewer);
+    const current = squads[owner]?.get(slot);
+    const offered = offerCards(room, viewer, slot, current, (count) => randomInt(count));
+    if (typeof offered === 'string') return offered;
+    // If another tab dealt them first, its cards stay.
+    await this.database
+      .insert(slots)
+      .values({ roomId, seat: owner + 1, slot, offered: [...offered.offered] })
+      .onConflictDoNothing();
+    await this.touch(roomId);
+    return undefined;
+  }
+
+  /** Stores the card a player picked for a position. */
+  async pick(
+    roomId: string,
+    token: string | undefined,
+    slot: number,
+    index: number,
+  ): Promise<PickRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const { room, viewer } = found;
+    const squads = await this.squads(roomId);
+    const owner = viewer === undefined ? 0 : draftedSeat(room, viewer);
+    const picked = pickCard(room, viewer, squads[owner]?.get(slot), index);
+    if (typeof picked === 'string') return picked;
+    const updated = await this.database
+      .update(slots)
+      .set({ picked: index })
+      .where(
+        and(
+          eq(slots.roomId, roomId),
+          eq(slots.seat, owner + 1),
+          eq(slots.slot, slot),
+          isNull(slots.picked),
+        ),
+      )
+      .returning({ slot: slots.slot });
+    // Another of the player's tabs may have picked since the position was read.
+    if (updated.length === 0) return 'filled';
+    await this.touch(roomId);
+    return undefined;
   }
 
   /** Changes the mode, if the one who asks may do that. */
