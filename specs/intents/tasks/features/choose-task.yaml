@@ -1,10 +1,10 @@
 id: FTR-TASK-1
 intent: INT-TASK
-title: Choose one of three secret tasks
+title: Choose one of three tasks
 status: draft
 statements:
   - id: FTR-TASK-1-S1
-    text: The system must deal three secret tasks to each player.
+    text: The system must deal three tasks to each player.
     test_cases:
       - id: FTR-TASK-1-S1-T1
         given: A game in which no tasks have been dealt
@@ -18,7 +18,7 @@ statements:
       - id: FTR-TASK-1-S2-T1
         given: A player has been dealt three tasks
         when: The player keeps one of them
-        then: That task is the player's only secret task
+        then: That task is the player's only task
         verify:
           - type: test
       - id: FTR-TASK-1-S2-T2
@@ -40,7 +40,7 @@ statements:
     text: 'The system must deal each player one task of each difficulty.'
     test_cases:
       - id: FTR-TASK-1-S4-T1
-        given: 'Secret tasks are on and both squads are full'
+        given: 'Tasks are on and both squads are full'
         when: 'The tasks are dealt'
         then: 'Each player has one task of difficulty 1, one of 2 and one of 3'
         verify:
@@ -49,7 +49,7 @@ statements:
     text: 'The system must not deal tasks until both squads have 11 rule cards.'
     test_cases:
       - id: FTR-TASK-1-S5-T1
-        given: 'Secret tasks are on and one squad is not full'
+        given: 'Tasks are on and one squad is not full'
         when: 'A player asks for the room'
         then: 'They have no tasks to choose from'
         verify:
@@ -76,7 +76,7 @@ statements:
     text: 'The system must show a player the difficulty of each task they were dealt.'
     test_cases:
       - id: FTR-TASK-1-S8-T1
-        given: 'Secret tasks are on and both squads are full'
+        given: 'Tasks are on and both squads are full'
         when: 'A player looks at their three tasks'
         then: 'Each shows its difficulty'
         verify:

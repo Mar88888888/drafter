@@ -1,23 +1,23 @@
 id: FTR-TASK-6
 intent: INT-TASK
-title: Turn secret tasks on or off
+title: Turn tasks on or off, secret or revealed
 status: draft
 statements:
   - id: FTR-TASK-6-S1
-    text: 'The system must turn secret tasks off for a new room.'
+    text: 'The system must turn tasks off for a new room.'
     test_cases:
       - id: FTR-TASK-6-S1-T1
         given: 'Someone has entered a valid nickname'
         when: 'They create a room'
-        then: 'Secret tasks are off'
+        then: 'Tasks are off'
         verify:
           - type: test
   - id: FTR-TASK-6-S2
-    text: 'The system must let the creator turn secret tasks on or off until the draft starts.'
+    text: 'The system must let the creator turn tasks on or off until the draft starts.'
     test_cases:
       - id: FTR-TASK-6-S2-T1
         given: 'The draft has not started'
-        when: 'The creator turns secret tasks on'
+        when: 'The creator turns tasks on'
         then: 'Both players see that tasks are on'
         verify:
           - type: test
@@ -37,15 +37,48 @@ statements:
         verify:
           - type: test
   - id: FTR-TASK-6-S4
-    text: 'The system must not deal any task while secret tasks are off.'
+    text: 'The system must not deal any task while tasks are off.'
     test_cases:
       - id: FTR-TASK-6-S4-T1
-        given: 'Secret tasks are off'
+        given: 'Tasks are off'
         when: 'Both squads become full'
         then: 'No player is dealt a task'
+        verify:
+          - type: test
+  - id: FTR-TASK-6-S5
+    text: 'The system must make tasks secret when the creator turns them on for the first time in a room.'
+    test_cases:
+      - id: FTR-TASK-6-S5-T1
+        given: 'Tasks have never been on in this room'
+        when: 'The creator turns them on'
+        then: 'Tasks are secret'
+        verify:
+          - type: test
+  - id: FTR-TASK-6-S6
+    text: 'The system must let the creator choose secret or revealed tasks until the draft starts.'
+    test_cases:
+      - id: FTR-TASK-6-S6-T1
+        given: 'Tasks are on and the draft has not started'
+        when: 'The creator chooses revealed tasks'
+        then: 'Both players see that tasks are revealed'
+        verify:
+          - type: test
+      - id: FTR-TASK-6-S6-T2
+        given: 'The draft has started'
+        when: 'The creator tries to change between secret and revealed'
+        then: 'The change is rejected'
+        verify:
+          - type: test
+  - id: FTR-TASK-6-S7
+    text: 'The system must reject a change between secret and revealed tasks from the second player.'
+    test_cases:
+      - id: FTR-TASK-6-S7-T1
+        given: 'A room with tasks on has two players and the draft has not started'
+        when: 'The second player tries to choose revealed tasks'
+        then: 'The change is rejected'
         verify:
           - type: test
 considerations:
   - id: FTR-TASK-6-C1
     kind: decision
-    text: 'Secret tasks are an optional extra. The creator chooses in the lobby; they are off unless turned on.'
+    text: 'Tasks are an optional extra, chosen by the creator in the lobby. They are off unless turned on, and secret unless the creator chooses revealed.'

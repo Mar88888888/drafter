@@ -1,6 +1,6 @@
 id: FTR-TASK-3
 intent: INT-TASK
-title: Privately mark your own task
+title: Mark your own task
 status: draft
 statements:
   - id: FTR-TASK-3-S1
@@ -57,7 +57,7 @@ statements:
 considerations:
   - id: FTR-TASK-3-C1
     kind: decision
-    text: 'After the match the steps are, in this order. (a) Players enter the score and both confirm it. (b) Each player with a task privately marks it as completed or not. (c) Tasks and claims are revealed together. (d) Points are calculated. There is no guessing, and no confirming or disputing: each player is trusted about their own task.'
+    text: 'After the match the steps are, in this order. (a) Players enter the score and both confirm it. (b) Each player with a task marks it as completed or not. (c) With secret tasks, tasks and claims are revealed together. With revealed tasks, each is visible as soon as it exists. (d) Points are calculated. There is no guessing, and no confirming or disputing: each player is trusted about their own task.'
   - id: FTR-TASK-3-C2
     kind: decision
     text: 'A claim is final as soon as the player confirms it in a confirmation dialog.'

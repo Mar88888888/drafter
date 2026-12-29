@@ -46,17 +46,17 @@ statements:
         then: 'The player gets no task points'
         verify:
           - type: test
-  - id: FTR-MATCH-2-S7
-    text: 'The system must calculate the points only once the score is confirmed and, if secret tasks are on, the tasks are revealed.'
+  - id: FTR-MATCH-2-S8
+    text: 'The system must calculate the points only once the score is confirmed and every player with a task has marked it.'
     test_cases:
-      - id: FTR-MATCH-2-S7-T1
-        given: 'Secret tasks are on, the score is confirmed and one player has not marked their task'
+      - id: FTR-MATCH-2-S8-T1
+        given: 'Tasks are on, the score is confirmed and one player has not marked their task'
         when: 'Either player asks for the points'
         then: 'No points are available yet'
         verify:
           - type: test
-      - id: FTR-MATCH-2-S7-T2
-        given: 'Secret tasks are off and the score is confirmed'
+      - id: FTR-MATCH-2-S8-T2
+        given: 'Tasks are off and the score is confirmed'
         when: 'Either player asks for the points'
         then: 'The match points are available'
         verify:
