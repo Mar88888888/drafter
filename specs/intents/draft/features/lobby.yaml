@@ -1,7 +1,7 @@
 id: FTR-DRAFT-6
 intent: INT-DRAFT
 title: 'Choose the mode and start the draft'
-status: approved
+status: implemented
 statements:
   - id: FTR-DRAFT-6-S1
     text: 'The system must select own-team mode for a new room.'

@@ -1,6 +1,16 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { expiryCutoff, joinRoom, type JoinRefusal, type Room } from '@drafter/domain';
+import {
+  changeMode,
+  expiryCutoff,
+  joinRoom,
+  startDraft,
+  type DraftMode,
+  type JoinRefusal,
+  type ModeRefusal,
+  type Room,
+  type StartRefusal,
+} from '@drafter/domain';
 import { and, asc, eq, lte } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../clock.ts';
 import { DATABASE, type Database } from '../db/database.ts';
@@ -74,16 +84,60 @@ export class RoomStore {
     const found = await this.database
       .select()
       .from(players)
+      .innerJoin(rooms, eq(players.roomId, rooms.id))
       .where(eq(players.roomId, roomId))
       .orderBy(asc(players.seat));
     // A room is created together with its creator, so no players means no room.
-    if (found.length === 0) return null;
+    const [first] = found;
+    if (!first) return null;
     const tokenHash = token === undefined ? undefined : hash(token);
-    const viewer = found.findIndex((player) => player.tokenHash === tokenHash);
+    const viewer = found.findIndex((row) => row.players.tokenHash === tokenHash);
     return {
-      room: { players: found.map(({ nickname }) => ({ nickname })) },
+      room: {
+        players: found.map((row) => ({ nickname: row.players.nickname })),
+        mode: first.rooms.mode,
+        started: first.rooms.started,
+      },
       viewer: viewer === -1 ? undefined : viewer,
     };
+  }
+
+  /** Changes the mode, if the one who asks may do that. */
+  async setMode(
+    roomId: string,
+    token: string | undefined,
+    mode: DraftMode,
+  ): Promise<ModeRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const changed = changeMode(found.room, found.viewer, mode);
+    if (typeof changed === 'string') return changed;
+    return (await this.updateLobby(roomId, { mode })) ? undefined : 'started';
+  }
+
+  /** Starts the draft, if the one who asks may do that. */
+  async start(
+    roomId: string,
+    token: string | undefined,
+  ): Promise<StartRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const started = startDraft(found.room, found.viewer);
+    if (typeof started === 'string') return started;
+    return (await this.updateLobby(roomId, { started: true })) ? undefined : 'started';
+  }
+
+  /** False if the draft was started after the room was read, so that nothing was changed. */
+  private async updateLobby(
+    roomId: string,
+    change: { mode: DraftMode } | { started: true },
+  ): Promise<boolean> {
+    const updated = await this.database
+      .update(rooms)
+      .set({ ...change, lastActivityAt: this.now() })
+      .where(and(eq(rooms.id, roomId), eq(rooms.started, false)))
+      .returning({ id: rooms.id });
+    return updated.length > 0;
   }
 
   /** Stores the second player and returns their secret token. */
