@@ -2,6 +2,17 @@ import type { DraftMode } from './lobby.ts';
 
 export interface Player {
   nickname: string;
+  /** Set when the draft starts. */
+  offeredFormations?: readonly string[];
+  formation?: string;
+}
+
+/** What a player may know about the draft once it has started. */
+export interface DraftView {
+  offered: readonly string[];
+  formation: string | null;
+  /** The formation of the squad the player drafts for the opponent. Null in own-team mode. */
+  opponentFormation: string | null;
 }
 
 export interface Room {
@@ -23,6 +34,7 @@ export type RoomView =
       creator: boolean;
       mode: DraftMode;
       started: boolean;
+      draft?: DraftView;
     }
   | { status: 'open' }
   | { status: 'full' };
@@ -72,5 +84,13 @@ export function viewRoom(
     creator: viewer === 0,
     mode: room.mode,
     started: room.started,
+    ...(room.started && {
+      draft: {
+        offered: room.players[viewer]?.offeredFormations ?? [],
+        formation: room.players[viewer]?.formation ?? null,
+        opponentFormation:
+          room.mode === 'opponent' ? (room.players[index]?.formation ?? null) : null,
+      },
+    }),
   };
 }

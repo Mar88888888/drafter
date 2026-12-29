@@ -1,5 +1,13 @@
 export { expiryCutoff } from './expiry.ts';
 export {
+  chooseFormation,
+  dealFormations,
+  squadPickRefusal,
+  type FormationRefusal,
+  type RandomIndex,
+} from './formation-choice.ts';
+export { FORMATIONS, FORMATIONS_VERSION, type Formation, type Position } from './formations.ts';
+export {
   changeMode,
   isDraftMode,
   startDraft,
@@ -11,6 +19,7 @@ export {
   createRoom,
   joinRoom,
   viewRoom,
+  type DraftView,
   type JoinRefusal,
   type Player,
   type Room,

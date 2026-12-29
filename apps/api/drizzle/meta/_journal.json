@@ -22,6 +22,13 @@
       "when": 1798541549576,
       "tag": "0002_equal_toad",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798550838207,
+      "tag": "0003_panoramic_scrambler",
+      "breakpoints": true
     }
   ]
 }
