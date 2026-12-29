@@ -1,7 +1,7 @@
 id: FTR-DRAFT-5
 intent: INT-DRAFT
 title: "Swap a rule card with the other player's approval"
-status: approved
+status: implemented
 statements:
   - id: FTR-DRAFT-5-S1
     text: "The system must let a squad's owner ask to swap any of its rule cards, any number of times, once both squads have 11 rule cards."

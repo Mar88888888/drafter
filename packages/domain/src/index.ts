@@ -2,6 +2,14 @@ export { CARD_VALUES, CARD_VALUES_VERSION, type Value } from './card-values.ts';
 export { generateCards, type Card, type Condition } from './cards.ts';
 export { expiryCutoff } from './expiry.ts';
 export {
+  approveSwap,
+  refuseSwap,
+  requestSwap,
+  takeSwapCard,
+  type SwapOffer,
+  type SwapRefusal,
+} from './swaps.ts';
+export {
   draftedSeat,
   offerCards,
   pickCard,
@@ -35,5 +43,6 @@ export {
   type Room,
   type RoomView,
   type SquadView,
+  type SwapView,
   type Squads,
 } from './room.ts';

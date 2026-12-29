@@ -6,6 +6,8 @@ import type { Room } from './room.ts';
 /** One position of a squad: the cards offered for it, and which of them was picked. */
 export interface Slot {
   offered: readonly Card[];
+  /** An open swap request. `cards` are there once it was approved with five. */
+  swap?: { cards?: readonly Card[] };
   picked?: number;
 }
 

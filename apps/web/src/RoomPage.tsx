@@ -74,7 +74,12 @@ export function RoomPage({ roomId }: { roomId: string }) {
           {room.opponentOffline && <p>Your opponent is offline.</p>}
           <Lobby roomId={roomId} room={room} onChanged={load} />
           {room.draft?.completed ? (
-            <CompletedDraft completed={room.draft.completed} opponent={room.opponent} />
+            <CompletedDraft
+              roomId={roomId}
+              completed={room.draft.completed}
+              opponent={room.opponent}
+              onChanged={load}
+            />
           ) : (
             room.draft && (
               <Formations

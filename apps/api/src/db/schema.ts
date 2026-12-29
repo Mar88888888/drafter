@@ -53,6 +53,9 @@ export const slots = pgTable(
     slot: smallint('slot').notNull(),
     offered: jsonb('offered').$type<Card[]>().notNull(),
     picked: smallint('picked'),
+    swapRequested: boolean('swap_requested').notNull().default(false),
+    /** The five cards offered when a swap was approved. */
+    swapCards: jsonb('swap_cards').$type<Card[]>(),
   },
   (table) => [primaryKey({ columns: [table.roomId, table.seat, table.slot] })],
 );

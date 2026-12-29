@@ -1,15 +1,19 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  approveSwap,
   changeMode,
   chooseFormation,
   dealFormations,
   draftedSeat,
   offerCards,
   pickCard,
+  refuseSwap,
+  requestSwap,
   expiryCutoff,
   joinRoom,
   startDraft,
+  takeSwapCard,
   type DraftMode,
   type FormationRefusal,
   type JoinRefusal,
@@ -19,8 +23,10 @@ import {
   type Slot,
   type Squads,
   type StartRefusal,
+  type SwapOffer,
+  type SwapRefusal,
 } from '@drafter/domain';
-import { and, asc, eq, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, lte } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../clock.ts';
 import { DATABASE, type Database } from '../db/database.ts';
 import { players, rooms, slots } from '../db/schema.ts';
@@ -119,8 +125,12 @@ export class RoomStore {
   async squads(roomId: string): Promise<Squads> {
     const found = await this.database.select().from(slots).where(eq(slots.roomId, roomId));
     const squads = [new Map<number, Slot>(), new Map<number, Slot>()];
-    for (const { seat, slot, offered, picked } of found) {
-      squads[seat - 1]!.set(slot, { offered, ...(picked !== null && { picked }) });
+    for (const { seat, slot, offered, picked, swapRequested, swapCards } of found) {
+      squads[seat - 1]!.set(slot, {
+        offered,
+        ...(picked !== null && { picked }),
+        ...(swapRequested && { swap: swapCards ? { cards: swapCards } : {} }),
+      });
     }
     return squads;
   }
@@ -178,6 +188,71 @@ export class RoomStore {
     if (updated.length === 0) return 'filled';
     await this.touch(roomId);
     return undefined;
+  }
+
+  /** Does one step of a swap. `rule` says what the position becomes, or why nothing does. */
+  private async swap(
+    roomId: string,
+    token: string | undefined,
+    slot: number,
+    whose: 'own' | 'opponent',
+    rule: (room: Room, viewer: number, squads: Squads) => Slot | SwapRefusal,
+  ): Promise<SwapRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const { room, viewer } = found;
+    if (viewer === undefined) return 'not-player';
+    const squads = await this.squads(roomId);
+    const owner = whose === 'own' ? viewer : 1 - viewer;
+    const next = rule(room, viewer, squads);
+    if (typeof next === 'string') return next;
+    const before = squads[owner]!.get(slot)!;
+    const updated = await this.database
+      .update(slots)
+      .set({
+        offered: [...next.offered],
+        swapRequested: next.swap !== undefined,
+        swapCards: next.swap?.cards ? [...next.swap.cards] : null,
+      })
+      .where(
+        and(
+          eq(slots.roomId, roomId),
+          eq(slots.seat, owner + 1),
+          eq(slots.slot, slot),
+          // Only if nothing happened to the position since it was read.
+          eq(slots.offered, [...before.offered]),
+          eq(slots.swapRequested, before.swap !== undefined),
+          before.swap?.cards ? isNotNull(slots.swapCards) : isNull(slots.swapCards),
+        ),
+      )
+      .returning({ slot: slots.slot });
+    if (updated.length === 0) return 'no-request';
+    await this.touch(roomId);
+    return undefined;
+  }
+
+  requestSwap(roomId: string, token: string | undefined, slot: number) {
+    return this.swap(roomId, token, slot, 'own', (room, viewer, squads) =>
+      requestSwap(room, viewer, squads, slot),
+    );
+  }
+
+  approveSwap(roomId: string, token: string | undefined, slot: number, offer: SwapOffer) {
+    return this.swap(roomId, token, slot, 'opponent', (room, viewer, squads) =>
+      approveSwap(room, viewer, squads, slot, offer, (count) => randomInt(count)),
+    );
+  }
+
+  refuseSwap(roomId: string, token: string | undefined, slot: number) {
+    return this.swap(roomId, token, slot, 'opponent', (room, viewer, squads) =>
+      refuseSwap(room, viewer, squads, slot),
+    );
+  }
+
+  takeSwapCard(roomId: string, token: string | undefined, slot: number, index: number) {
+    return this.swap(roomId, token, slot, 'own', (room, viewer, squads) =>
+      takeSwapCard(room, viewer, squads, slot, index),
+    );
   }
 
   /** Changes the mode, if the one who asks may do that. */

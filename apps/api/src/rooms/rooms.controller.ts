@@ -25,9 +25,7 @@ import {
 import { Observable } from 'rxjs';
 import { RoomFeed } from './room.feed.ts';
 import { RoomStore } from './room.store.ts';
-
-const tokenIn = (authorization: string | undefined): string | undefined =>
-  authorization?.replace(/^Bearer /, '');
+import { tokenIn } from './token.ts';
 
 @Controller('rooms')
 export class RoomsController {
