@@ -35,6 +35,10 @@ A web game for two friends who play EA FC Ultimate Team: they draft squad rules,
 - Use a `model_check` only for real invariants.
 - Dependencies of `packages/spec-tools` go in the root `package.json`, because its PRs can't touch the lockfile.
 
+## Pull requests
+
+Every PR description, whatever its kind (spec, code or no behaviour change), starts with a `## Changes` section: a few short bullet points in plain words saying what was changed. Lists of IDs don't replace it. The sections of the PR template follow it.
+
 ## Test-driven development
 
 Every code change that adds or fixes behaviour follows these steps in order:
