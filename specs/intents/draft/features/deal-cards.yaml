@@ -1,7 +1,7 @@
 id: FTR-DRAFT-2
 intent: INT-DRAFT
 title: 'Deal five rule cards for a position'
-status: draft
+status: approved
 statements:
   - id: FTR-DRAFT-2-S4
     text: 'The system must let the player who drafts a squad choose which empty position to fill next.'
@@ -50,6 +50,50 @@ statements:
           - type: test
           - type: model_check
             property: 'No sequence of actions gives a squad more than 11 rule cards'
+  - id: FTR-DRAFT-2-S10
+    text: 'The system must not put two conditions of the same type on one rule card.'
+    test_cases:
+      - id: FTR-DRAFT-2-S10-T1
+        given: 'A card has two conditions'
+        when: 'It is generated'
+        then: 'The two conditions are of different types'
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No generated card has two conditions of the same type'
+  - id: FTR-DRAFT-2-S11
+    text: "The system must take every condition's value from the card values."
+    test_cases:
+      - id: FTR-DRAFT-2-S11-T1
+        given: 'A position is empty'
+        when: 'Its cards are generated'
+        then: 'Every gender, quality, league, nation, rating, stat limit, height and PlayStyle is in the card values'
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No generated card has a value outside the card values'
+  - id: FTR-DRAFT-2-S12
+    text: 'The system must give a goalkeeper card only goalkeeper PlayStyles and an outfield card only outfield PlayStyles.'
+    test_cases:
+      - id: FTR-DRAFT-2-S12-T1
+        given: 'A goalkeeper position and an outfield position are empty'
+        when: 'Cards are generated for both'
+        then: "Each PlayStyle condition comes from its position's list"
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No goalkeeper card has an outfield PlayStyle and no outfield card has a goalkeeper PlayStyle'
+  - id: FTR-DRAFT-2-S13
+    text: 'The system must give a goalkeeper card no stat limit.'
+    test_cases:
+      - id: FTR-DRAFT-2-S13-T1
+        given: 'The goalkeeper position is empty'
+        when: 'Its cards are generated'
+        then: 'No card has a stat limit'
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No goalkeeper card has a stat limit'
   - id: FTR-DRAFT-2-S9
     text: 'The system must generate each rule card from its position and one or two conditions, chosen at random.'
     test_cases:
@@ -79,8 +123,30 @@ considerations:
     kind: risk
     text: 'Rules that name leagues or ratings go out of date when EA FC changes its cards.'
   - id: FTR-DRAFT-2-C7
-    kind: question
-    text: 'Which leagues, qualities, maximum ratings, nations, playstyles, stat limits and heights can a condition use? The user will provide these lists.'
+    kind: decision
+    text: |-
+      The card values for FC 27:
+      Gender: male, female.
+      Quality: gold, silver, bronze.
+      Men's leagues: Premier League, LALIGA EA SPORTS, Bundesliga, Serie A, Ligue 1, Liga Portugal, Eredivisie, Süper Lig, MLS, ROSHN Saudi League.
+      Women's leagues: Women's Super League, Liga F, Frauen-Bundesliga, Première Ligue, NWSL.
+      Nations: Spain, Argentina, France, England, Portugal, Brazil, Morocco, Belgium, Netherlands, Colombia, Germany, Switzerland, Mexico, Italy, Croatia, USA, Japan, Senegal, Norway, Uruguay, Denmark, Austria, Iran, Ecuador, Canada, Ukraine.
+      Rating: a maximum, a whole number from 74 to 90.
+      Stat limit (outfield only): PAC, SHO, PAS, DRI, DEF or PHY, as a minimum or a maximum, a whole number from 74 to 90.
+      Height in cm: a minimum from 185 to 196, or a maximum from 165 to 175.
+      Outfield PlayStyles:
+        finishing: Finesse Shot, Low Driven Shot, Power Shot, Gamechanger, Precision Header, Dead Ball, Chip Shot, Acrobatic
+        passing: Incisive Pass, Pinged Pass, Tiki Taka, Inventive, Whipped Pass, Long Ball Pass
+        ball control: Rapid, Technical, Trickster, First Touch, Press Proven
+        defending: Anticipate, Intercept, Jockey, Aerial Fortress, Block, Slide Tackle
+        physical: Quick Step, Bruiser, Enforcer, Relentless, Long Throw
+      Goalkeeper PlayStyles: Footwork, 1v1 Close Down, Deflector, Far Reach, Cross Claimer, Far Throw.
   - id: FTR-DRAFT-2-C8
-    kind: question
-    text: 'Which pairs of conditions must never be on one card, for example two leagues, or silver with a maximum rating of 90?'
+    kind: decision
+    text: 'No pair of different condition types is forbidden. A card has at most one condition of each type: gender, quality, league, nation, maximum rating, stat limit, height and PlayStyle.'
+  - id: FTR-DRAFT-2-C9
+    kind: decision
+    text: 'Card values and formations are versioned data, not written into the game logic. Each has a stable ID, because the game data may spell names differently, for example "Holland".'
+  - id: FTR-DRAFT-2-C10
+    kind: risk
+    text: "Some cards match no player, for example a male card with a women's league. A swap is the way out."
