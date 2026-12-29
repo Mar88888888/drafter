@@ -58,7 +58,7 @@ describe('POST /rooms', () => {
   it('FTR-ROOM-1-S1-T1 creates a room whose only member is the creator', async () => {
     const { roomId } = await create('Alex');
 
-    expect(await db.select().from(rooms)).toEqual([{ id: roomId }]);
+    expect((await db.select().from(rooms)).map((room) => room.id)).toEqual([roomId]);
     expect((await membersOf(roomId)).map((member) => member.nickname)).toEqual(['Alex']);
   });
 

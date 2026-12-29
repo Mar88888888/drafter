@@ -103,3 +103,16 @@ describe('an offline opponent', () => {
     await waitFor(() => expect(streams).toHaveLength(2), { timeout: 3000 });
   });
 });
+
+describe('a page restored by the browser', () => {
+  it('FTR-ROOM-4-S3-T1 opens the room again, so the server counts it', async () => {
+    await openRoom();
+    const opened = () =>
+      vi.mocked(fetch).mock.calls.filter(([path]) => path === '/api/rooms/abc').length;
+    const before = opened();
+
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+
+    await waitFor(() => expect(opened()).toBe(before + 1));
+  });
+});

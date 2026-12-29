@@ -32,6 +32,15 @@ export function RoomPage({ roomId }: { roomId: string }) {
 
   useEffect(load, [load]);
 
+  // A page that the browser restores is opened again, so ask the server for the room again.
+  useEffect(() => {
+    const reopen = (event: PageTransitionEvent) => {
+      if (event.persisted) load();
+    };
+    window.addEventListener('pageshow', reopen);
+    return () => window.removeEventListener('pageshow', reopen);
+  }, [load]);
+
   // A player's page stays connected: the server sends changes, and knows that the page is open.
   useEffect(() => {
     const token = loadToken(roomId);
