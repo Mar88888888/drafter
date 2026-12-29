@@ -21,6 +21,7 @@ import {
   type PickRefusal,
   type RoomView,
   type StartRefusal,
+  type TaskVisibilityRefusal,
 } from '@drafter/domain';
 import { Observable } from 'rxjs';
 import { RoomFeed } from './room.feed.ts';
@@ -67,6 +68,20 @@ export class RoomsController {
     const mode = (body as { mode?: unknown } | undefined)?.mode;
     if (!isDraftMode(mode)) throw new BadRequestException('Invalid mode');
     this.answer(roomId, await this.store.setMode(roomId, tokenIn(authorization), mode));
+  }
+
+  @Put(':roomId/tasks')
+  async setTasks(
+    @Param('roomId') roomId: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const { on, revealed } = (body ?? {}) as { on?: unknown; revealed?: unknown };
+    const setting =
+      typeof on === 'boolean' ? { on } : typeof revealed === 'boolean' ? { revealed } : undefined;
+    if (!setting) throw new BadRequestException('Invalid task setting');
+    const token = tokenIn(authorization);
+    this.answer(roomId, await this.store.setTaskSetting(roomId, token, setting));
   }
 
   @Post(':roomId/start')
@@ -148,11 +163,15 @@ export class RoomsController {
   }
 
   /** Tells the open pages about a change to the lobby, or says why there was none. */
-  private answer(roomId: string, refusal: StartRefusal | 'not-found' | undefined): void {
+  private answer(
+    roomId: string,
+    refusal: StartRefusal | TaskVisibilityRefusal | 'not-found' | undefined,
+  ): void {
     if (refusal === 'not-found') throw new NotFoundException();
     if (refusal === 'not-creator') throw new ForbiddenException('Only the creator can do that');
     if (refusal === 'started') throw new ConflictException('The draft has started');
     if (refusal === 'no-opponent') throw new ConflictException('There is no opponent yet');
+    if (refusal === 'tasks-off') throw new ConflictException('Tasks are off');
     this.feed.publish(roomId);
   }
 

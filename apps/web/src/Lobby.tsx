@@ -20,6 +20,8 @@ export function Lobby({ roomId, room, onChanged }: Props) {
     onChanged();
   }
 
+  const tasks = room.tasks ? (room.tasks.revealed ? 'revealed' : 'secret') : 'off';
+
   if (room.started) return <p>The draft has started.</p>;
 
   return (
@@ -40,12 +42,38 @@ export function Lobby({ roomId, room, onChanged }: Props) {
               </label>
             ))}
           </fieldset>
+          <fieldset>
+            <legend>Tasks</legend>
+            <label>
+              <input
+                type="checkbox"
+                checked={room.tasks !== undefined}
+                onChange={(event) => void send('tasks', 'PUT', { on: event.target.checked })}
+              />
+              Tasks
+            </label>
+            {room.tasks &&
+              [false, true].map((revealed) => (
+                <label key={String(revealed)}>
+                  <input
+                    type="radio"
+                    name="visibility"
+                    checked={room.tasks?.revealed === revealed}
+                    onChange={() => void send('tasks', 'PUT', { revealed })}
+                  />
+                  {revealed ? 'Revealed' : 'Secret'}
+                </label>
+              ))}
+          </fieldset>
           <button disabled={room.opponent === null} onClick={() => void send('start', 'POST')}>
             Start
           </button>
         </>
       ) : (
-        <p>Mode: {MODES[room.mode]}</p>
+        <>
+          <p>Mode: {MODES[room.mode]}</p>
+          <p>Tasks: {tasks}</p>
+        </>
       )}
       {failed && <p role="alert">That did not work. Try again.</p>}
     </>

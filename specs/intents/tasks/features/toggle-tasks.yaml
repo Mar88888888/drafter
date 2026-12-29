@@ -1,7 +1,7 @@
 id: FTR-TASK-6
 intent: INT-TASK
 title: Turn tasks on or off, secret or revealed
-status: approved
+status: implemented
 statements:
   - id: FTR-TASK-6-S1
     text: 'The system must turn tasks off for a new room.'

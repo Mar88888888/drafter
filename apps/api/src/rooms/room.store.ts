@@ -10,6 +10,8 @@ import {
   pickCard,
   refuseSwap,
   requestSwap,
+  setTasks,
+  setTaskVisibility,
   expiryCutoff,
   joinRoom,
   startDraft,
@@ -25,6 +27,7 @@ import {
   type StartRefusal,
   type SwapOffer,
   type SwapRefusal,
+  type TaskVisibilityRefusal,
 } from '@drafter/domain';
 import { and, asc, eq, isNotNull, isNull, lte } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../clock.ts';
@@ -116,6 +119,8 @@ export class RoomStore {
         })),
         mode: first.rooms.mode,
         started: first.rooms.started,
+        tasksOn: first.rooms.tasksOn,
+        tasksRevealed: first.rooms.tasksRevealed,
       },
       viewer: viewer === -1 ? undefined : viewer,
     };
@@ -268,6 +273,24 @@ export class RoomStore {
     return (await this.updateLobby(roomId, { mode })) ? undefined : 'started';
   }
 
+  /** Turns tasks on or off, or chooses secret or revealed, if the one who asks may. */
+  async setTaskSetting(
+    roomId: string,
+    token: string | undefined,
+    setting: { on: boolean } | { revealed: boolean },
+  ): Promise<TaskVisibilityRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const { room, viewer } = found;
+    const changed =
+      'on' in setting
+        ? setTasks(room, viewer, setting.on)
+        : setTaskVisibility(room, viewer, setting.revealed);
+    if (typeof changed === 'string') return changed;
+    const change = 'on' in setting ? { tasksOn: setting.on } : { tasksRevealed: setting.revealed };
+    return (await this.updateLobby(roomId, change)) ? undefined : 'started';
+  }
+
   /** Starts the draft, if the one who asks may do that. */
   async start(
     roomId: string,
@@ -320,7 +343,9 @@ export class RoomStore {
   /** False if the draft was started after the room was read, so that nothing was changed. */
   private async updateLobby(
     roomId: string,
-    change: { mode: DraftMode } | { started: true },
+    change: Partial<
+      Pick<typeof rooms.$inferInsert, 'mode' | 'started' | 'tasksOn' | 'tasksRevealed'>
+    >,
     database: Database = this.database,
   ): Promise<boolean> {
     const updated = await database
