@@ -25,54 +25,49 @@ statements:
         then: Each player has 1 point
         verify:
           - type: test
-  - id: FTR-MATCH-2-S3
-    text: >-
-      The system must give a player task points equal to the task's difficulty if the task was completed
-      and the opponent didn't guess it.
+  - id: FTR-MATCH-2-S6
+    text: 'The system must give a player task points equal to the difficulty of their task if they marked it as completed.'
     test_cases:
-      - id: FTR-MATCH-2-S3-T1
-        given: A player's completed claim is confirmed and the opponent's guess was wrong
-        when: The points are calculated for a task of difficulty 1, 2 and 3
-        then: The player gets 1, 2 and 3 task points
+      - id: FTR-MATCH-2-S6-T1
+        given: 'A player marked their task as completed'
+        when: 'The points are calculated for a task of difficulty 1, 2 and 3'
+        then: 'The player gets 1, 2 and 3 task points'
         verify:
           - type: test
-      - id: FTR-MATCH-2-S3-T2
-        given: A player marked their task as not completed and the opponent confirmed it
-        when: The points are calculated
-        then: The player gets no task points
+      - id: FTR-MATCH-2-S6-T2
+        given: 'A player marked their task as not completed'
+        when: 'The points are calculated'
+        then: 'The player gets no task points'
         verify:
           - type: test
-  - id: FTR-MATCH-2-S4
-    text: The system must give a player no task points if the opponent guessed their task.
-    test_cases:
-      - id: FTR-MATCH-2-S4-T1
-        given: A player won, completed a task of difficulty 3, and the opponent guessed it
-        when: The points are calculated
-        then: The player has 3 points, all from the win
+      - id: FTR-MATCH-2-S6-T3
+        given: 'A player has no task'
+        when: 'The points are calculated'
+        then: 'The player gets no task points'
         verify:
           - type: test
-          - type: model_check
-            property: In every finished game, a player whose task was guessed has no task points
-  - id: FTR-MATCH-2-S5
-    text: >-
-      The system must calculate the points only after each player has confirmed or disputed the
-      opponent's claim.
+  - id: FTR-MATCH-2-S8
+    text: 'The system must calculate the points only once the score is confirmed and every player with a task has marked it.'
     test_cases:
-      - id: FTR-MATCH-2-S5-T1
-        given: Player A has confirmed player B's claim and player B has not responded to player A's
-        when: Either player asks for the points
-        then: No points are available yet
+      - id: FTR-MATCH-2-S8-T1
+        given: 'Tasks are on, the score is confirmed and one player has not marked their task'
+        when: 'Either player asks for the points'
+        then: 'No points are available yet'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S8-T2
+        given: 'Tasks are off and the score is confirmed'
+        when: 'Either player asks for the points'
+        then: 'The match points are available'
         verify:
           - type: test
 considerations:
   - id: FTR-MATCH-2-C1
-    kind: question
-    text: >-
-      How many task points does a player get for a disputed claim? This depends on the answer to
-      FTR-TASK-5-C1.
+    kind: decision
+    text: "There are no disputed claims. A player's own claim is trusted."
   - id: FTR-MATCH-2-C2
-    kind: question
-    text: Does a player gain anything for a correct guess, or lose anything for a wrong one?
+    kind: decision
+    text: 'There is no guessing.'
   - id: FTR-MATCH-2-C3
     kind: decision
     text: Each match stands alone. One room is one match, with no running total in v1. See FTR-ROOM-1-C3.

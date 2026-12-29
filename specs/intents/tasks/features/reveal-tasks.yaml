@@ -1,51 +1,42 @@
 id: FTR-TASK-5
 intent: INT-TASK
-title: Reveal the tasks and confirm or dispute the claims
+title: Reveal the tasks
 status: draft
 statements:
-  - id: FTR-TASK-5-S1
-    text: The system must reveal both tasks and both claims together once both guesses are in.
+  - id: FTR-TASK-5-S4
+    text: 'The system must reveal both tasks and both claims together once the score is confirmed and every player with a task has marked it.'
     test_cases:
-      - id: FTR-TASK-5-S1-T1
-        given: Player A has guessed and player B has not
-        when: Player B guesses
-        then: Both players see both tasks and both claims
+      - id: FTR-TASK-5-S4-T1
+        given: 'The score is confirmed and player A has marked their task'
+        when: 'Player B marks theirs'
+        then: 'Both players see both tasks and both claims'
         verify:
           - type: test
-      - id: FTR-TASK-5-S1-T2
-        given: Neither player has guessed
-        when: Player A guesses
-        then: Neither player sees the opponent's task or claim
+      - id: FTR-TASK-5-S4-T2
+        given: 'The score is confirmed and neither player has marked their task'
+        when: 'Player A marks theirs'
+        then: "Neither player sees the other's task or claim"
         verify:
           - type: test
-  - id: FTR-TASK-5-S2
-    text: The system must let each player confirm or dispute the opponent's claim after the reveal.
+      - id: FTR-TASK-5-S4-T3
+        given: 'Player B has no task and the score is confirmed'
+        when: 'Player A marks their task'
+        then: "Both players see player A's task and claim"
+        verify:
+          - type: test
+  - id: FTR-TASK-5-S5
+    text: 'The system must show at the reveal the three tasks each player was dealt, with the kept one marked.'
     test_cases:
-      - id: FTR-TASK-5-S2-T1
-        given: The tasks and claims have been revealed
-        when: Player A confirms player B's claim
-        then: Player B's claim is confirmed
-        verify:
-          - type: test
-      - id: FTR-TASK-5-S2-T2
-        given: The tasks and claims have been revealed
-        when: Player A disputes player B's claim
-        then: Player B's claim is disputed
-        verify:
-          - type: test
-  - id: FTR-TASK-5-S3
-    text: The system must reject a confirmation or dispute of a claim before the reveal.
-    test_cases:
-      - id: FTR-TASK-5-S3-T1
-        given: The tasks and claims have not been revealed
-        when: Player A tries to confirm or dispute player B's claim
-        then: The attempt is rejected
+      - id: FTR-TASK-5-S5-T1
+        given: 'Both players have kept and marked a task'
+        when: 'The tasks are revealed'
+        then: "Each player sees the other's three tasks and which one was kept"
         verify:
           - type: test
 considerations:
   - id: FTR-TASK-5-C1
-    kind: question
-    text: What happens when a player disputes the opponent's claim?
+    kind: decision
+    text: "There is no confirming or disputing of the opponent's claim."
   - id: FTR-TASK-5-C2
-    kind: question
-    text: What happens if a player never confirms or disputes the claim?
+    kind: decision
+    text: 'The opponent is not asked to answer a claim, so nothing waits for that.'

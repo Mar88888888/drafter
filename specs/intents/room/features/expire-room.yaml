@@ -58,7 +58,7 @@ considerations:
   - id: FTR-ROOM-4-C1
     kind: decision
     text: >-
-      Activity is any game action, such as creating, joining, picking or guessing, and a player opening or
+      Activity is any game action, such as creating, joining, picking or marking a task, and a player opening or
       reloading the room. A page left open doesn't count, so a forgotten tab can't keep a room alive.
   - id: FTR-ROOM-4-C2
     kind: risk

@@ -1,6 +1,6 @@
 id: FTR-TASK-3
 intent: INT-TASK
-title: Privately mark your own task
+title: Mark your own task
 status: draft
 statements:
   - id: FTR-TASK-3-S1
@@ -27,49 +27,50 @@ statements:
         then: The claim is rejected
         verify:
           - type: test
-  - id: FTR-TASK-3-S3
-    text: The system must reject every guess until both players have marked their own task.
+  - id: FTR-TASK-3-S5
+    text: 'The system must reject a change to a claim once it has been recorded.'
     test_cases:
-      - id: FTR-TASK-3-S3-T1
-        given: Player A has marked their task and player B has not
-        when: Player A tries to guess player B's task
-        then: The guess is rejected
+      - id: FTR-TASK-3-S5-T1
+        given: 'A player has marked their task as completed'
+        when: 'They try to mark it as not completed'
+        then: 'The change is rejected and the claim is unchanged'
         verify:
           - type: test
-  - id: FTR-TASK-3-S4
-    text: The system must reject a change to a claim once guessing has started.
+  - id: FTR-TASK-3-S6
+    text: 'The system must record a claim only after the player has confirmed it in a confirmation dialog.'
     test_cases:
-      - id: FTR-TASK-3-S4-T1
-        given: Both players have marked their task and guessing has started
-        when: A player tries to change their claim
-        then: The change is rejected and the claim is unchanged
+      - id: FTR-TASK-3-S6-T1
+        given: 'A player has a kept task and the score is confirmed'
+        when: 'They choose completed and then cancel the dialog'
+        then: 'No claim is recorded'
+        verify:
+          - type: test
+  - id: FTR-TASK-3-S7
+    text: 'The system must reject a claim from a player who has no task.'
+    test_cases:
+      - id: FTR-TASK-3-S7-T1
+        given: 'The score is confirmed and a player never kept a task'
+        when: 'They try to mark a task'
+        then: 'The claim is rejected'
         verify:
           - type: test
 considerations:
   - id: FTR-TASK-3-C1
     kind: decision
-    text: >-
-      Opponents can't confirm a task they aren't allowed to see, so the steps after the match are, in
-      this order. (a) Players enter the score and both confirm it. (b) Each player privately marks their
-      own task as completed or not, which locks before guessing starts and stays hidden from the
-      opponent. (c) Each player makes one guess at the opponent's task. (d) Both tasks and claims are
-      revealed together, after both guesses are in. (e) Each player confirms or disputes the opponent's
-      claim. (f) Points are calculated with the existing scoring rules.
+    text: 'After the match the steps are, in this order. (a) Players enter the score and both confirm it. (b) Each player with a task marks it as completed or not. (c) With secret tasks, tasks and claims are revealed together. With revealed tasks, each is visible as soon as it exists. (d) Points are calculated. There is no guessing, and no confirming or disputing: each player is trusted about their own task.'
   - id: FTR-TASK-3-C2
-    kind: question
-    text: Can a player change their claim before guessing starts?
+    kind: decision
+    text: 'A claim is final as soon as the player confirms it in a confirmation dialog.'
   - id: FTR-TASK-3-C3
-    kind: question
-    text: What happens if a player never marks their task?
+    kind: decision
+    text: 'The reveal and the points wait. The room still expires, see FTR-ROOM-4.'
 diagrams:
   - id: FTR-TASK-3-D1
-    title: Steps after the match
-    explains: [FTR-TASK-3-S2, FTR-TASK-3-S3, FTR-TASK-3-S4]
+    title: 'Steps after the match'
+    explains: [FTR-TASK-3-S2, FTR-TASK-3-S5]
     mermaid: |
       stateDiagram-v2
         [*] --> ConfirmingScore
         ConfirmingScore --> MarkingTasks: both confirmed the score
-        MarkingTasks --> Guessing: both claims locked
-        Guessing --> Revealed: both guesses in
-        Revealed --> Finished: both claims confirmed or disputed
-        Finished --> [*]
+        MarkingTasks --> Revealed: every task is marked
+        Revealed --> [*]
