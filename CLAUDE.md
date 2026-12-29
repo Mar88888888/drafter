@@ -9,7 +9,7 @@ A web game for two friends who play EA FC Ultimate Team: they draft squad rules,
 - Put the test case ID in every test name: `it('FTR-DRAFT-1-S1-T1 rejects a pick out of turn', ...)`. Tests of tooling and app shells have no test case, so they have no ID.
 - Never merge a PR or push to `main`. The user's merge is the only approval; a comment or an earlier approval is not permission.
 - Never invent a missing rule. Record it in the spec as `kind: question`. When the user answers, change it to `kind: decision` with the answer.
-- The server never sends a player the opponent's task, dealt options or claim before the reveal.
+- While tasks are secret, the server never sends a player the opponent's task, dealt options or claim before the reveal.
 
 ## Commands
 
