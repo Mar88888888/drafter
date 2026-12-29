@@ -1,6 +1,6 @@
 import type { DraftMode, RoomView } from '@drafter/domain';
 import { useState } from 'react';
-import { loadToken } from './token.ts';
+import { sendToRoom } from './sendToRoom.ts';
 
 interface Props {
   roomId: string;
@@ -16,11 +16,7 @@ export function Lobby({ roomId, room, onChanged }: Props) {
 
   async function send(path: string, method: string, body?: object) {
     setFailed(false);
-    const headers: Record<string, string> = { authorization: `Bearer ${loadToken(roomId)}` };
-    if (body) headers['content-type'] = 'application/json';
-    const init = { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) };
-    const response = await fetch(`/api/rooms/${roomId}/${path}`, init).catch(() => undefined);
-    if (!response?.ok) setFailed(true);
+    if (!(await sendToRoom(roomId, path, method, body))) setFailed(true);
     onChanged();
   }
 

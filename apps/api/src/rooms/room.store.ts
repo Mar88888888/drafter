@@ -2,16 +2,19 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   changeMode,
+  chooseFormation,
+  dealFormations,
   expiryCutoff,
   joinRoom,
   startDraft,
   type DraftMode,
+  type FormationRefusal,
   type JoinRefusal,
   type ModeRefusal,
   type Room,
   type StartRefusal,
 } from '@drafter/domain';
-import { and, asc, eq, lte } from 'drizzle-orm';
+import { and, asc, eq, isNull, lte } from 'drizzle-orm';
 import { CLOCK, type Clock } from '../clock.ts';
 import { DATABASE, type Database } from '../db/database.ts';
 import { players, rooms } from '../db/schema.ts';
@@ -94,7 +97,11 @@ export class RoomStore {
     const viewer = found.findIndex((row) => row.players.tokenHash === tokenHash);
     return {
       room: {
-        players: found.map((row) => ({ nickname: row.players.nickname })),
+        players: found.map(({ players: { nickname, offeredFormations, formation } }) => ({
+          nickname,
+          ...(offeredFormations && { offeredFormations }),
+          ...(formation !== null && { formation }),
+        })),
         mode: first.rooms.mode,
         started: first.rooms.started,
       },
@@ -124,15 +131,53 @@ export class RoomStore {
     if (!found) return 'not-found';
     const started = startDraft(found.room, found.viewer);
     if (typeof started === 'string') return started;
-    return (await this.updateLobby(roomId, { started: true })) ? undefined : 'started';
+    const dealt = dealFormations(started, (count) => randomInt(count));
+    return this.database.transaction(async (transaction) => {
+      if (!(await this.updateLobby(roomId, { started: true }, transaction))) return 'started';
+      for (const [index, { offeredFormations }] of dealt.players.entries()) {
+        await transaction
+          .update(players)
+          .set({ offeredFormations: [...offeredFormations!] })
+          .where(and(eq(players.roomId, roomId), eq(players.seat, index + 1)));
+      }
+      return undefined;
+    });
+  }
+
+  /** Stores the formation a player chose, if they may choose it. */
+  async chooseFormation(
+    roomId: string,
+    token: string | undefined,
+    formation: string,
+  ): Promise<FormationRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const chosen = chooseFormation(found.room, found.viewer, formation);
+    if (typeof chosen === 'string') return chosen;
+    const updated = await this.database
+      .update(players)
+      .set({ formation })
+      .where(
+        and(
+          eq(players.roomId, roomId),
+          eq(players.seat, found.viewer! + 1),
+          isNull(players.formation),
+        ),
+      )
+      .returning({ seat: players.seat });
+    // Another of the player's tabs may have chosen since the room was read.
+    if (updated.length === 0) return 'already-chosen';
+    await this.touch(roomId);
+    return undefined;
   }
 
   /** False if the draft was started after the room was read, so that nothing was changed. */
   private async updateLobby(
     roomId: string,
     change: { mode: DraftMode } | { started: true },
+    database: Database = this.database,
   ): Promise<boolean> {
-    const updated = await this.database
+    const updated = await database
       .update(rooms)
       .set({ ...change, lastActivityAt: this.now() })
       .where(and(eq(rooms.id, roomId), eq(rooms.started, false)))

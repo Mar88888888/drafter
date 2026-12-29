@@ -78,6 +78,26 @@ export class RoomsController {
     this.answer(roomId, await this.store.start(roomId, tokenIn(authorization)));
   }
 
+  @Put(':roomId/formation')
+  async chooseFormation(
+    @Param('roomId') roomId: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const formation = (body as { formation?: unknown } | undefined)?.formation;
+    const refusal = await this.store.chooseFormation(
+      roomId,
+      tokenIn(authorization),
+      typeof formation === 'string' ? formation : '',
+    );
+    if (refusal === 'not-found') throw new NotFoundException();
+    if (refusal === 'not-player') throw new ForbiddenException();
+    if (refusal === 'not-offered') throw new BadRequestException('Formation was not offered');
+    if (refusal === 'not-started') throw new ConflictException('The draft has not started');
+    if (refusal === 'already-chosen') throw new ConflictException('Formation already chosen');
+    this.feed.publish(roomId);
+  }
+
   @Get(':roomId')
   async find(
     @Param('roomId') roomId: string,
