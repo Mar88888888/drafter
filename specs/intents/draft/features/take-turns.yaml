@@ -1,7 +1,7 @@
 id: FTR-DRAFT-1
 intent: INT-DRAFT
 title: 'Draft in parallel'
-status: approved
+status: implemented
 statements:
   - id: FTR-DRAFT-1-S3
     text: 'The system must reject every pick until both players are in the room.'

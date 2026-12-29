@@ -34,5 +34,6 @@ export {
   type Player,
   type Room,
   type RoomView,
+  type SquadView,
   type Squads,
 } from './room.ts';

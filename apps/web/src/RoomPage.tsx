@@ -1,5 +1,6 @@
 import type { RoomView } from '@drafter/domain';
 import { useCallback, useEffect, useState } from 'react';
+import { CompletedDraft } from './CompletedDraft.tsx';
 import { Formations } from './Formations.tsx';
 import { JoinRoom } from './JoinRoom.tsx';
 import { Lobby } from './Lobby.tsx';
@@ -72,14 +73,18 @@ export function RoomPage({ roomId }: { roomId: string }) {
           </p>
           {room.opponentOffline && <p>Your opponent is offline.</p>}
           <Lobby roomId={roomId} room={room} onChanged={load} />
-          {room.draft && (
-            <Formations
-              roomId={roomId}
-              draft={room.draft}
-              mode={room.mode}
-              opponent={room.opponent}
-              onChanged={load}
-            />
+          {room.draft?.completed ? (
+            <CompletedDraft completed={room.draft.completed} opponent={room.opponent} />
+          ) : (
+            room.draft && (
+              <Formations
+                roomId={roomId}
+                draft={room.draft}
+                mode={room.mode}
+                opponent={room.opponent}
+                onChanged={load}
+              />
+            )
           )}
         </>
       );
