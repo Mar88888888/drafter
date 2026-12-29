@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
 
@@ -8,7 +8,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 let room: { creator: string; second: string | null } | null;
 
 /** Sends the creator's open page the room as it is now. */
-let tellCreator = () => {};
+let tellCreator: (() => void) | undefined;
 
 function fakeApi(path: string, init?: RequestInit) {
   if (path.endsWith('/events')) {
@@ -47,6 +47,7 @@ async function joinAs(nickname: string) {
 }
 
 beforeEach(() => {
+  tellCreator = undefined;
   room = { creator: 'Alex', second: null };
   window.history.replaceState(null, '', '/rooms/abc');
   localStorage.clear();
@@ -89,7 +90,9 @@ describe('opening the link of a room', () => {
 
     room = { creator: 'Alex', second: 'Sam' };
 
-    tellCreator();
+    // The page opens its stream after it shows the room, so wait for that.
+    await waitFor(() => expect(tellCreator).toBeDefined());
+    tellCreator!();
 
     await screen.findByText('Opponent: Sam');
   });
