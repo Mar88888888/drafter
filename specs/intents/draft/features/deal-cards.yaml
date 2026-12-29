@@ -103,6 +103,17 @@ statements:
         then: 'Each card has that position and one or two conditions'
         verify:
           - type: test
+  - id: FTR-DRAFT-2-S14
+    text: 'The system must give a rule card with a gender condition and a league condition only a league of that gender.'
+    test_cases:
+      - id: FTR-DRAFT-2-S14-T1
+        given: 'A card has a gender condition and a league condition'
+        when: 'It is generated'
+        then: "The league is one of the men's leagues if the gender is male, and one of the women's leagues if it is female"
+        verify:
+          - type: test
+          - type: model_check
+            property: 'No generated card has a gender and a league of the other gender'
 considerations:
   - id: FTR-DRAFT-2-C1
     kind: decision
@@ -143,10 +154,10 @@ considerations:
       Goalkeeper PlayStyles: Footwork, 1v1 Close Down, Deflector, Far Reach, Cross Claimer, Far Throw.
   - id: FTR-DRAFT-2-C8
     kind: decision
-    text: 'No pair of different condition types is forbidden. A card has at most one condition of each type: gender, quality, league, nation, maximum rating, stat limit, height and PlayStyle.'
+    text: 'The only forbidden pair of different condition types is a gender with a league of the other gender. A card has at most one condition of each type: gender, quality, league, nation, maximum rating, stat limit, height and PlayStyle.'
   - id: FTR-DRAFT-2-C9
     kind: decision
     text: 'Card values and formations are versioned data, not written into the game logic. Each has a stable ID, because the game data may spell names differently, for example "Holland".'
   - id: FTR-DRAFT-2-C10
     kind: risk
-    text: "Some cards match no player, for example a male card with a women's league. A swap is the way out."
+    text: 'Some cards may match no player, for example a bronze card with a high minimum stat. A swap is the way out.'
