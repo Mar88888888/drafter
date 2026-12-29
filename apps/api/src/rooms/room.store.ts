@@ -1,11 +1,18 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { joinRoom, type JoinRefusal, type Room } from '@drafter/domain';
 import { asc, eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../db/database.ts';
 import { players, rooms } from '../db/schema.ts';
 
-const randomId = (bytes: number): string => randomBytes(bytes).toString('base64url');
+const randomToken = (): string => randomBytes(32).toString('base64url');
+
+// Only letters and digits, so that chat apps don't break links. 62^22 is more than 2^128.
+const ROOM_ID_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const randomRoomId = (): string =>
+  Array.from({ length: 22 }, () => ROOM_ID_CHARACTERS[randomInt(ROOM_ID_CHARACTERS.length)]).join(
+    '',
+  );
 const hash = (token: string): string => createHash('sha256').update(token).digest('hex');
 
 /** Drizzle wraps the Postgres error, whose code 23505 is unique_violation. */
@@ -22,8 +29,8 @@ export class RoomStore {
 
   /** Stores a new room and returns its ID and the creator's secret token. */
   async create(room: Room): Promise<{ roomId: string; token: string }> {
-    const roomId = randomId(16);
-    const token = randomId(32);
+    const roomId = randomRoomId();
+    const token = randomToken();
     await this.database.transaction(async (transaction) => {
       await transaction.insert(rooms).values({ id: roomId });
       await transaction.insert(players).values(
@@ -68,7 +75,7 @@ export class RoomStore {
     const joined = joinRoom(found.room, nickname);
     if (typeof joined === 'string') return joined;
 
-    const token = randomId(32);
+    const token = randomToken();
     try {
       await this.database.insert(players).values({
         roomId,

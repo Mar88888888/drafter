@@ -80,6 +80,35 @@ describe('POST /rooms', () => {
     expect((await membersOf(roomId)).map((member) => member.nickname)).toEqual(['a'.repeat(20)]);
   });
 
+  it('FTR-ROOM-1-S3-T4 creates a room with a nickname of 20 emoji', async () => {
+    const { roomId } = await create('🏆'.repeat(20));
+
+    expect((await membersOf(roomId)).map((member) => member.nickname)).toEqual(['🏆'.repeat(20)]);
+  });
+
+  it('FTR-ROOM-1-S3-T5 rejects a nickname of 21 emoji', async () => {
+    await expectRejected('🏆'.repeat(21));
+  });
+
+  const createRoomIds = async (count: number) => {
+    const ids: string[] = [];
+    for (let index = 0; index < count; index += 1) ids.push((await create('Alex')).roomId);
+    return ids;
+  };
+
+  it('FTR-ROOM-1-S5-T1 makes room IDs of only letters and digits', async () => {
+    const ids = await createRoomIds(100);
+
+    expect(ids.filter((id) => !/^[A-Za-z0-9]+$/.test(id))).toEqual([]);
+  });
+
+  it('FTR-ROOM-1-S6-T1 makes different room IDs of at least 22 characters', async () => {
+    const ids = await createRoomIds(100);
+
+    expect(new Set(ids).size).toBe(100);
+    expect(ids.filter((id) => id.length < 22)).toEqual([]);
+  });
+
   it('FTR-ROOM-1-S4-T1 gives a different random token for each room', async () => {
     const first = await create('Alex');
     const second = await create('Alex');
