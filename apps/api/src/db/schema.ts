@@ -20,6 +20,8 @@ export const rooms = pgTable(
       .notNull()
       .default('own'),
     started: boolean('started').notNull().default(false),
+    tasksOn: boolean('tasks_on').notNull().default(false),
+    tasksRevealed: boolean('tasks_revealed').notNull().default(false),
   },
   (table) => [check('rooms_mode_check', sql`${table.mode} in ('own', 'opponent')`)],
 );

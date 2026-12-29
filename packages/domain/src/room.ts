@@ -55,6 +55,9 @@ export interface Room {
   mode: DraftMode;
   /** Whether the creator has started the draft. */
   started: boolean;
+  /** Secret tasks are off and secret until the creator says otherwise. */
+  tasksOn?: boolean;
+  tasksRevealed?: boolean;
   /** Set once a score has been entered. */
   scoreEntered?: boolean;
 }
@@ -71,6 +74,8 @@ export type RoomView =
       mode: DraftMode;
       started: boolean;
       draft?: DraftView;
+      /** Only while tasks are on. */
+      tasks?: { revealed: boolean };
     }
   | { status: 'open' }
   | { status: 'full' };
@@ -145,6 +150,7 @@ export function viewRoom(
     creator: viewer === 0,
     mode: room.mode,
     started: room.started,
+    ...(room.tasksOn && { tasks: { revealed: room.tasksRevealed === true } }),
     ...(room.started && {
       draft: {
         offered: room.players[viewer]?.offeredFormations ?? [],

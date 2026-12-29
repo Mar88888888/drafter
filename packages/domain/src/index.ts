@@ -28,10 +28,14 @@ export { FORMATIONS, FORMATIONS_VERSION, type Formation, type Position } from '.
 export {
   changeMode,
   isDraftMode,
+  mayDealTasks,
+  setTasks,
+  setTaskVisibility,
   startDraft,
   type DraftMode,
   type ModeRefusal,
   type StartRefusal,
+  type TaskVisibilityRefusal,
 } from './lobby.ts';
 export {
   createRoom,
