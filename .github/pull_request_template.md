@@ -1,4 +1,10 @@
-<!-- Keep the section that fits this PR and delete the others. IDs inside comments don't count. -->
+<!-- Keep "Changes" and the section that fits this PR, and delete the others. IDs inside comments don't count. -->
+
+## Changes
+
+<!-- A few short bullet points in plain words: what was changed. -->
+
+-
 
 ## Spec PR (only `specs/`)
 
