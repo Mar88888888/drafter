@@ -1,6 +1,6 @@
 import { generateCards, type Card } from './cards.ts';
 import type { RandomIndex } from './formation-choice.ts';
-import type { Slot } from './picking.ts';
+import { areFull, isPicked, type Slot } from './picking.ts';
 import type { Room, Squads } from './room.ts';
 
 export type SwapRefusal =
@@ -25,15 +25,10 @@ function pickedAt(
   index: number,
 ): PickedCard | SwapRefusal {
   if (!room.players[viewer]) return 'not-player';
-  const full = [0, 1].every(
-    (seat) => [...(squads[seat]?.values() ?? [])].filter(isPicked).length === 11,
-  );
-  if (!full) return 'not-completed';
+  if (!areFull(squads)) return 'not-completed';
   const slot = squads[owner]?.get(index);
   return slot && isPicked(slot) ? { slot, card: slot.offered[slot.picked]! } : 'no-position';
 }
-
-const isPicked = (slot: Slot): slot is Slot & { picked: number } => slot.picked !== undefined;
 
 /** The position with another card picked, and no request left. */
 function replace({ offered, picked }: Slot, card: Card): Slot {

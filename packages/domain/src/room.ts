@@ -7,6 +7,10 @@ export interface Player {
   /** Set when the draft starts. */
   offeredFormations?: readonly string[];
   formation?: string;
+  /** The IDs of the two tasks dealt to the player, once both squads are full. */
+  dealtTasks?: readonly string[];
+  /** The ID of the task they kept. */
+  task?: string;
 }
 
 /** A full squad, as both players see it once the draft is completed. */
@@ -22,6 +26,13 @@ export interface SwapView {
   approved: boolean;
   /** The five cards to choose from. Only the squad's owner gets them. */
   cards?: readonly Card[];
+}
+
+/** A player's own tasks, by ID. */
+export interface OwnTasks {
+  /** The easy one first. */
+  dealt: readonly string[];
+  kept: string | null;
 }
 
 /** What a player may know about the draft once it has started. */
@@ -75,7 +86,7 @@ export type RoomView =
       started: boolean;
       draft?: DraftView;
       /** Only while tasks are on. */
-      tasks?: { revealed: boolean };
+      tasks?: { revealed: boolean; own?: OwnTasks };
     }
   | { status: 'open' }
   | { status: 'full' };
@@ -143,6 +154,7 @@ export function viewRoom(
   }
   const index = room.players.findIndex((_, other) => other !== viewer);
   const completed = completedDraft(room, viewer, squads);
+  const { dealtTasks, task } = room.players[viewer] ?? {};
   return {
     status: 'player',
     opponent: room.players[index]?.nickname ?? null,
@@ -150,7 +162,13 @@ export function viewRoom(
     creator: viewer === 0,
     mode: room.mode,
     started: room.started,
-    ...(room.tasksOn && { tasks: { revealed: room.tasksRevealed === true } }),
+    ...(room.tasksOn && {
+      tasks: {
+        revealed: room.tasksRevealed === true,
+        // Only the viewer's own: the opponent's tasks may be secret.
+        ...(dealtTasks && { own: { dealt: dealtTasks, kept: task ?? null } }),
+      },
+    }),
     ...(room.started && {
       draft: {
         offered: room.players[viewer]?.offeredFormations ?? [],
