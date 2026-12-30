@@ -1,7 +1,7 @@
 id: FTR-MATCH-2
 intent: INT-MATCH
 title: Calculate points
-status: draft
+status: approved
 statements:
   - id: FTR-MATCH-2-S1
     text: The system must give 3 points to the winner of the match.
@@ -16,11 +16,17 @@ statements:
             property: >-
               In every finished game, the match points of both players are 3 and 0 after a win, or 1 and 1
               after a draw
+      - id: FTR-MATCH-2-S1-T2
+        given: 'The final score is 1-1, player A won the shoot-out and neither player completed their task'
+        when: 'The points are calculated'
+        then: 'Player A has 3 points and player B has 0'
+        verify:
+          - type: test
   - id: FTR-MATCH-2-S2
-    text: The system must give 1 point to each player after a draw.
+    text: The system must give 1 point to each player after a level score without a shoot-out winner.
     test_cases:
       - id: FTR-MATCH-2-S2-T1
-        given: The final score is 1-1 and neither player completed their task
+        given: The final score is 1-1 without a shoot-out winner, and neither player completed their task
         when: The points are calculated
         then: Each player has 1 point
         verify:
@@ -62,7 +68,7 @@ statements:
         verify:
           - type: test
       - id: FTR-MATCH-2-S9-T4
-        given: 'A player has no task'
+        given: 'Tasks are off'
         when: 'The points are calculated'
         then: 'The player gets no task points'
         verify:
@@ -82,6 +88,15 @@ statements:
         then: 'Player A wins in Drafter'
         verify:
           - type: test
+  - id: FTR-MATCH-2-S11
+    text: 'The system must calculate the points again when a correction of the final score is confirmed.'
+    test_cases:
+      - id: FTR-MATCH-2-S11-T1
+        given: 'The points were calculated for 2-1 and player B has proposed 2-2'
+        when: 'Player A confirms the correction'
+        then: 'Each player has 1 match point and the same task points as before'
+        verify:
+          - type: test
 considerations:
   - id: FTR-MATCH-2-C1
     kind: decision
@@ -94,4 +109,4 @@ considerations:
     text: Each match stands alone. One room is one match, with no running total in v1. See FTR-ROOM-1-C3.
   - id: FTR-MATCH-2-C4
     kind: decision
-    text: 'An easy task is worth 1 point and a hard task 3. A win is worth 3 points and a draw 1 each. Equal totals are a draw in Drafter, whatever the EA FC score was.'
+    text: 'An easy task is worth 1 point and a hard task 3. A win, also in a shoot-out, is worth 3 points and a draw 1 each. Equal totals are a draw in Drafter, whatever the EA FC score was.'

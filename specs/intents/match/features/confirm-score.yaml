@@ -1,44 +1,176 @@
 id: FTR-MATCH-1
 intent: INT-MATCH
 title: Enter and confirm the score
-status: draft
+status: approved
 statements:
   - id: FTR-MATCH-1-S1
-    text: The system must treat a score as final only when both players have confirmed it.
+    text: 'The system must treat a score as final only when both players have confirmed it.'
     test_cases:
       - id: FTR-MATCH-1-S1-T1
-        given: A score has been entered and player A has confirmed it
-        when: Player B confirms the same score
-        then: The score is final
+        given: 'A score has been entered and player A has confirmed it'
+        when: 'Player B confirms the same score'
+        then: 'The score is final'
         verify:
           - type: test
+          - type: model_check
+            property: 'In every reachable state, the final score is one that both players entered or confirmed'
       - id: FTR-MATCH-1-S1-T2
-        given: A score has been entered and nobody has confirmed it
-        when: Player A confirms it
-        then: The score is not final
+        given: 'Both squads are full, tasks are off and no score has been entered'
+        when: 'Player A enters a score'
+        then: 'The score is not final'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S2
+    text: 'The system must let either player enter the score.'
+    test_cases:
+      - id: FTR-MATCH-1-S2-T1
+        given: 'Both squads are full, tasks are off and no score has been entered'
+        when: 'The second player enters 2-1'
+        then: 'Both players see 2-1 as the entered score'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S3
+    text: "The system must count entering a score as that player's confirmation of it."
+    test_cases:
+      - id: FTR-MATCH-1-S3-T1
+        given: 'Player A has entered a score'
+        when: 'Player B confirms it'
+        then: 'The score is final'
+        verify:
+          - type: test
+      - id: FTR-MATCH-1-S3-T2
+        given: 'Player A has entered 2-1'
+        when: 'Player B enters 2-1 as well'
+        then: 'The score 2-1 is final'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S4
+    text: 'The system must replace an unconfirmed score when a player enters a different one.'
+    test_cases:
+      - id: FTR-MATCH-1-S4-T1
+        given: 'Player A has entered 2-1'
+        when: 'Player B enters 2-2'
+        then: 'The entered score is 2-2 and it waits for player A to confirm it'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S5
+    text: 'The system must reject a confirmation of a score that is no longer the entered one.'
+    test_cases:
+      - id: FTR-MATCH-1-S5-T1
+        given: 'Player A has entered 2-1 and player B has replaced it with 2-2'
+        when: 'Player B confirms 2-1 from a page that still shows it'
+        then: 'The confirmation is rejected and 2-2 still waits for player A'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S6
+    text: 'The system must reject a score until both squads have 11 rule cards.'
+    test_cases:
+      - id: FTR-MATCH-1-S6-T1
+        given: 'One squad is not full'
+        when: 'A player enters a score'
+        then: 'The score is rejected'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S7
+    text: 'The system must reject a score while tasks are on and a player has not kept a task.'
+    test_cases:
+      - id: FTR-MATCH-1-S7-T1
+        given: 'Tasks are on, both squads are full and only player A has kept a task'
+        when: 'Player A enters a score'
+        then: 'The score is rejected'
+        verify:
+          - type: test
+      - id: FTR-MATCH-1-S7-T2
+        given: 'Tasks are on and both players have kept a task'
+        when: 'Player A enters a score'
+        then: 'The score is accepted'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S8
+    text: "The system must reject a score in which either team's goals are not a whole number from 0 to 99."
+    test_cases:
+      - id: FTR-MATCH-1-S8-T1
+        given: 'A score can be entered'
+        when: 'A player enters 100-0, -1-0 or 1.5-0'
+        then: 'The score is rejected'
+        verify:
+          - type: test
+      - id: FTR-MATCH-1-S8-T2
+        given: 'A score can be entered'
+        when: 'A player enters 0-99'
+        then: 'The score is accepted'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S9
+    text: 'The system must let a player who enters a level score name the winner of a penalty shoot-out.'
+    test_cases:
+      - id: FTR-MATCH-1-S9-T1
+        given: 'A score can be entered'
+        when: 'Player A enters 1-1 with player B as the winner of the shoot-out'
+        then: 'Both players see 1-1 and that player B won the shoot-out'
+        verify:
+          - type: test
+      - id: FTR-MATCH-1-S9-T2
+        given: 'A score can be entered'
+        when: 'Player A enters 1-1 without a shoot-out winner'
+        then: 'The score is accepted'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S10
+    text: 'The system must reject a shoot-out winner for a score that is not level.'
+    test_cases:
+      - id: FTR-MATCH-1-S10-T1
+        given: 'A score can be entered'
+        when: 'Player A enters 2-1 with a shoot-out winner'
+        then: 'The score is rejected'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S11
+    text: 'The system must let either player propose a correction of a final score by entering a different one.'
+    test_cases:
+      - id: FTR-MATCH-1-S11-T1
+        given: 'The score 2-1 is final'
+        when: 'Player B enters 2-2'
+        then: 'Both players see 2-2 as a correction that waits for player A'
+        verify:
+          - type: test
+  - id: FTR-MATCH-1-S12
+    text: 'The system must keep the final score unchanged until both players have confirmed a correction.'
+    test_cases:
+      - id: FTR-MATCH-1-S12-T1
+        given: 'The score 2-1 is final and player B has proposed 2-2'
+        when: 'Either player looks at the room'
+        then: 'The final score is still 2-1'
+        verify:
+          - type: test
+      - id: FTR-MATCH-1-S12-T2
+        given: 'The score 2-1 is final and player B has proposed 2-2'
+        when: 'Player A confirms the correction'
+        then: 'The final score is 2-2'
         verify:
           - type: test
 considerations:
   - id: FTR-MATCH-1-C1
-    kind: question
-    text: What if the players disagree on the result?
+    kind: decision
+    text: 'A player who disagrees enters a different score, which the other player then has to confirm. There is no separate rejection and no limit on attempts.'
   - id: FTR-MATCH-1-C2
-    kind: question
-    text: >-
-      Who enters the score? Either one player enters it and the other confirms, or both enter it and the
-      entries must match.
+    kind: decision
+    text: 'Either player enters the score and the other one confirms it. A score is the goals of both teams and, if there was one, the winner of the shoot-out. Two entries are the same score only if all of these match.'
   - id: FTR-MATCH-1-C3
-    kind: question
-    text: >-
-      If a match goes to extra time or penalties, which score is entered, and is it a win or a draw?
+    kind: decision
+    text: 'The score after extra time is entered, without the goals of a shoot-out. If the match went to a shoot-out, its winner is entered too and wins the match. A level score without a shoot-out is a draw.'
   - id: FTR-MATCH-1-C4
-    kind: question
-    text: What happens when the match in EA FC is abandoned or a player loses connection?
+    kind: decision
+    text: 'Drafter does nothing special when a match is abandoned or a player loses connection. The players replay the match or agree on a score, and enter that.'
   - id: FTR-MATCH-1-C5
-    kind: question
-    text: >-
-      Do players check that the opponent's squad follows the 11 rules, and what happens if it doesn't?
-      The app can't see the squads.
+    kind: decision
+    text: 'Drafter has no step for checking that a squad follows the 11 rules. The players check that between themselves.'
   - id: FTR-MATCH-1-C6
-    kind: question
-    text: Can a final score be corrected?
+    kind: decision
+    text: 'A final score can be corrected for as long as the room exists, if both players agree. Until they do, the old score, the tasks and the points stay as they are.'
+  - id: FTR-MATCH-1-C7
+    kind: decision
+    text: 'With tasks on, no score can be entered until both players have kept a task. Until then the match has no result in Drafter.'
+  - id: FTR-MATCH-1-C8
+    kind: decision
+    text: 'A correction changes neither a claim nor the reveal. A claim stays final, see FTR-TASK-3-C2.'

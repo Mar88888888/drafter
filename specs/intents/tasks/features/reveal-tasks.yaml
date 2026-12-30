@@ -4,7 +4,7 @@ title: Reveal the tasks
 status: approved
 statements:
   - id: FTR-TASK-5-S4
-    text: 'The system must reveal both tasks and both claims together once the score is confirmed and every player with a task has marked it.'
+    text: 'The system must reveal both tasks and both claims together once the score is confirmed and both players have marked their task.'
     test_cases:
       - id: FTR-TASK-5-S4-T1
         given: 'The score is confirmed and player A has marked their task'
@@ -16,12 +16,6 @@ statements:
         given: 'The score is confirmed and neither player has marked their task'
         when: 'Player A marks theirs'
         then: "Neither player sees the other's task or claim"
-        verify:
-          - type: test
-      - id: FTR-TASK-5-S4-T3
-        given: 'Player B has no task and the score is confirmed'
-        when: 'Player A marks their task'
-        then: "Both players see player A's task and claim"
         verify:
           - type: test
   - id: FTR-TASK-5-S6
