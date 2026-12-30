@@ -151,7 +151,6 @@ export class RoomsController {
     if (refusal === 'not-offered') throw new BadRequestException('Task was not dealt');
     if (refusal === 'not-dealt') throw new ConflictException('No tasks have been dealt');
     if (refusal === 'already-kept') throw new ConflictException('Task already kept');
-    if (refusal === 'score-entered') throw new ConflictException('The score has been entered');
     this.feed.publish(roomId);
   }
 
