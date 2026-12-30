@@ -1,15 +1,11 @@
-import type { Claim, OpponentTasks as Tasks } from '@drafter/domain';
+import type { OpponentTasks as Tasks } from '@drafter/domain';
+import { describeClaim } from './describeClaim.ts';
 import { describeTask } from './describeTask.ts';
 
 interface Props {
   tasks: Tasks;
   opponent: string | null;
 }
-
-const CLAIMS: Record<Claim, string> = {
-  completed: 'completed',
-  'not-completed': 'not completed',
-};
 
 export function OpponentTasks({ tasks, opponent }: Props) {
   const { difficulty, dealt, kept, claim } = tasks;
@@ -34,7 +30,7 @@ export function OpponentTasks({ tasks, opponent }: Props) {
       )}
       {claim && (
         <p>
-          {opponent} marked their task as {CLAIMS[claim]}.
+          {opponent} marked their task as {describeClaim(claim)}.
         </p>
       )}
     </>

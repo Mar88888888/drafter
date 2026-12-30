@@ -16,6 +16,7 @@ import {
 } from '@nestjs/common';
 import {
   createRoom,
+  isClaim,
   isDraftMode,
   viewRoom,
   type PickRefusal,
@@ -151,6 +152,23 @@ export class RoomsController {
     if (refusal === 'not-offered') throw new BadRequestException('Task was not dealt');
     if (refusal === 'not-dealt') throw new ConflictException('No tasks have been dealt');
     if (refusal === 'already-kept') throw new ConflictException('Task already kept');
+    this.feed.publish(roomId);
+  }
+
+  @Put(':roomId/task/claim')
+  async markTask(
+    @Param('roomId') roomId: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const claim = (body as { claim?: unknown } | undefined)?.claim;
+    if (!isClaim(claim)) throw new BadRequestException('Invalid claim');
+    const refusal = await this.store.markTask(roomId, tokenIn(authorization), claim);
+    if (refusal === 'not-found') throw new NotFoundException();
+    if (refusal === 'not-player') throw new ForbiddenException();
+    if (refusal === 'no-task') throw new ConflictException('There is no task to mark');
+    if (refusal === 'score-not-final') throw new ConflictException('The score is not final');
+    if (refusal === 'already-marked') throw new ConflictException('Task already marked');
     this.feed.publish(roomId);
   }
 
