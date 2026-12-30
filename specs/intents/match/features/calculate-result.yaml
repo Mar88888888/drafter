@@ -1,0 +1,125 @@
+id: FTR-MATCH-2
+intent: INT-MATCH
+title: Calculate the result
+status: approved
+statements:
+  - id: FTR-MATCH-2-S8
+    text: 'The system must calculate the result only once the score is final and every player with a task has marked it.'
+    test_cases:
+      - id: FTR-MATCH-2-S8-T1
+        given: 'Tasks are on, the score is final and one player has not marked their task'
+        when: 'Either player looks at the room'
+        then: 'There is no result yet'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S8-T2
+        given: 'Tasks are off and the score is final'
+        when: 'Either player looks at the room'
+        then: 'There is a result'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S11
+    text: 'The system must calculate the result again when a correction of the final score is confirmed.'
+    test_cases:
+      - id: FTR-MATCH-2-S11-T1
+        given: 'The result was calculated for 2-1, player A completed an easy task and player B has proposed 2-2'
+        when: 'Player A confirms the correction'
+        then: 'The total is 3-2 for player A'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S12
+    text: "The system must calculate a player's total as their goals in the final score plus their extra goals."
+    test_cases:
+      - id: FTR-MATCH-2-S12-T1
+        given: 'The final score is 2-1 for player A and neither player has extra goals'
+        when: 'The result is calculated'
+        then: 'The total is 2-1 for player A'
+        verify:
+          - type: test
+          - type: model_check
+            property: 'In every room with a result, the total of each player is their goals in the final score, plus 1 for a completed easy task, 3 for a completed hard task and 1 for a won shoot-out'
+  - id: FTR-MATCH-2-S13
+    text: 'The system must give 1 extra goal to a player who marked an easy task as completed.'
+    test_cases:
+      - id: FTR-MATCH-2-S13-T1
+        given: 'The final score is 1-1 without a shoot-out and only player A completed a task, an easy one'
+        when: 'The result is calculated'
+        then: 'The total is 2-1 for player A'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S14
+    text: 'The system must give 3 extra goals to a player who marked a hard task as completed.'
+    test_cases:
+      - id: FTR-MATCH-2-S14-T1
+        given: 'Player A lost 1-2 and only player A completed a task, a hard one'
+        when: 'The result is calculated'
+        then: 'The total is 4-2 for player A'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S15
+    text: 'The system must give no extra goals for a task that was not completed.'
+    test_cases:
+      - id: FTR-MATCH-2-S15-T1
+        given: 'A player marked a hard task as not completed'
+        when: 'The result is calculated'
+        then: 'The player gets no extra goals'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S16
+    text: 'The system must give 1 extra goal to the winner of a penalty shoot-out.'
+    test_cases:
+      - id: FTR-MATCH-2-S16-T1
+        given: 'The final score is 1-1, player A won the shoot-out and neither player completed a task'
+        when: 'The result is calculated'
+        then: 'The total is 2-1 for player A'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S16-T2
+        given: 'The final score is 1-1, player A won the shoot-out and only player B completed a task, an easy one'
+        when: 'The result is calculated'
+        then: 'The total is 2-2'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S17
+    text: 'The system must declare the player with the higher total the winner in Drafter, and a draw if the totals are equal.'
+    test_cases:
+      - id: FTR-MATCH-2-S17-T1
+        given: 'The total is 4-2 for player A, who lost the match 1-2'
+        when: 'The result is calculated'
+        then: 'Player A wins in Drafter'
+        verify:
+          - type: test
+      - id: FTR-MATCH-2-S17-T2
+        given: 'The total is 2-2'
+        when: 'The result is calculated'
+        then: 'The result in Drafter is a draw'
+        verify:
+          - type: test
+  - id: FTR-MATCH-2-S18
+    text: 'The system must show both players the extra goals of each player and what they are for, both totals, and the winner in Drafter.'
+    test_cases:
+      - id: FTR-MATCH-2-S18-T1
+        given: 'Player A lost 1-2, completed a hard task, and player B did not complete theirs'
+        when: 'Either player looks at the room'
+        then: "They see 3 extra goals for player A's hard task, a total of 4-2 and that player A wins"
+        verify:
+          - type: test
+considerations:
+  - id: FTR-MATCH-2-C1
+    kind: decision
+    text: "There are no disputed claims. A player's own claim is trusted."
+  - id: FTR-MATCH-2-C2
+    kind: decision
+    text: 'There is no guessing.'
+  - id: FTR-MATCH-2-C3
+    kind: decision
+    text: 'Each match stands alone. One room is one match, with no running total in v1. See FTR-ROOM-1-C3.'
+  - id: FTR-MATCH-2-C4
+    kind: decision
+    text: 'A completed task is worth goals, not points: 1 for an easy one and 3 for a hard one. There are no points for a win or a draw.'
+  - id: FTR-MATCH-2-C5
+    kind: decision
+    text: 'A won shoot-out is worth 1 goal. So a completed easy task of the opponent makes up for it.'
+  - id: FTR-MATCH-2-C6
+    kind: decision
+    text: 'Extra goals can change who wins. The final score itself stays as the players confirmed it.'

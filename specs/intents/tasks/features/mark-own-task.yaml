@@ -57,13 +57,13 @@ statements:
 considerations:
   - id: FTR-TASK-3-C1
     kind: decision
-    text: 'After the match the steps are, in this order. (a) Players enter the score and both confirm it. (b) Secret tasks are revealed. (c) Each player with a task marks it as completed or not, and the opponent sees the claim at once. (d) Points are calculated. There is no guessing, and no confirming or disputing: each player is trusted about their own task.'
+    text: 'After the match the steps are, in this order. (a) Players enter the score and both confirm it. (b) Secret tasks are revealed. (c) Each player with a task marks it as completed or not, and the opponent sees the claim at once. (d) The result is calculated. There is no guessing, and no confirming or disputing: each player is trusted about their own task.'
   - id: FTR-TASK-3-C2
     kind: decision
     text: 'A claim is final as soon as the player confirms it in a confirmation dialog.'
   - id: FTR-TASK-3-C3
     kind: decision
-    text: 'If a player never marks their task, the points wait. The room still expires, see FTR-ROOM-4.'
+    text: 'If a player never marks their task, there is no result. The room still expires, see FTR-ROOM-4.'
 diagrams:
   - id: FTR-TASK-3-D1
     title: 'Steps after the match'
@@ -72,5 +72,5 @@ diagrams:
       stateDiagram-v2
         [*] --> ConfirmingScore
         ConfirmingScore --> MarkingTasks: both confirmed the score, secret tasks are revealed
-        MarkingTasks --> PointsCalculated: every task is marked
-        PointsCalculated --> [*]
+        MarkingTasks --> ResultCalculated: every task is marked
+        ResultCalculated --> [*]
