@@ -6,8 +6,7 @@ import { TASKS, type Task } from './task-list.ts';
 
 export { TASKS, TASKS_VERSION, type Task } from './task-list.ts';
 
-export type TaskRefusal =
-  'not-player' | 'not-dealt' | 'already-kept' | 'score-entered' | 'not-offered';
+export type TaskRefusal = 'not-player' | 'not-dealt' | 'already-kept' | 'not-offered';
 
 /**
  * The room with one easy and one hard task dealt to each player, chosen separately. Null if it isn't
@@ -32,7 +31,6 @@ export function keepTask(room: Room, viewer: number | undefined, task: string): 
   if (!keeper) return 'not-player';
   if (!keeper.dealtTasks) return 'not-dealt';
   if (keeper.task !== undefined) return 'already-kept';
-  if (room.scoreEntered) return 'score-entered';
   if (!keeper.dealtTasks.includes(task)) return 'not-offered';
   return {
     ...room,

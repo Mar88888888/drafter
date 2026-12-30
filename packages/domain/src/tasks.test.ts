@@ -90,13 +90,6 @@ describe('keeping a task', () => {
     expect(keepTask(room, 0, 'H01')).toBe('already-kept');
     expect(own(room, 0)!.kept).toBe('E01');
   });
-
-  it('FTR-TASK-1-S7-T1 is rejected once a score has been entered', () => {
-    const room = { ...dealt, scoreEntered: true };
-
-    expect(keepTask(room, 0, 'E01')).toBe('score-entered');
-    expect(own(room, 0)!.kept).toBeNull();
-  });
 });
 
 describe('the list of tasks', () => {
