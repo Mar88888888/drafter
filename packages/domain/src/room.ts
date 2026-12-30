@@ -44,7 +44,7 @@ export interface OwnTasks {
   claim?: Claim;
 }
 
-/** What a player may know about the opponent's tasks. Only `difficulty` is there while they are secret. */
+/** What a player may know about the opponent's tasks. Only `difficulty` is there before secret ones are revealed. */
 export interface OpponentTasks {
   /** Of the task the opponent kept. Null while they haven't kept one. */
   difficulty: Task['difficulty'] | null;
@@ -198,7 +198,9 @@ export function viewRoom(
   const { dealtTasks, task, claim } = room.players[viewer] ?? {};
   const other = room.players[index];
   const score = viewScore(room, viewer, squads);
-  const opponentTasks = other && viewOpponentTasks(other, room.tasksRevealed === true);
+  // Secret tasks are revealed once the score is final.
+  const revealed = room.tasksRevealed === true || room.finalScore !== undefined;
+  const opponentTasks = other && viewOpponentTasks(other, revealed);
   return {
     status: 'player',
     opponent: room.players[index]?.nickname ?? null,
