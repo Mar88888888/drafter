@@ -1,6 +1,7 @@
 import type { Card } from './cards.ts';
 import type { DraftMode } from './lobby.ts';
 import { draftedSeat, type Slot, type SlotView } from './picking.ts';
+import { viewScore, type ScoreView, type StoredScore } from './score.ts';
 import { TASKS, type Task } from './task-list.ts';
 
 /** How a player marked their own task after the match. */
@@ -88,6 +89,9 @@ export interface Room {
   tasksRevealed?: boolean;
   /** Set once a score has been entered. */
   scoreEntered?: boolean;
+  finalScore?: StoredScore;
+  /** The score that waits for a confirmation, and the player who entered it. */
+  enteredScore?: { score: StoredScore; by: number };
 }
 
 export type JoinRefusal = 'room-full' | 'invalid-nickname';
@@ -104,6 +108,8 @@ export type RoomView =
       draft?: DraftView;
       /** Only while tasks are on. */
       tasks?: { revealed: boolean; own?: OwnTasks; opponent?: OpponentTasks };
+      /** Once a score can be entered. */
+      score?: ScoreView;
     }
   | { status: 'open' }
   | { status: 'full' };
@@ -189,6 +195,7 @@ export function viewRoom(
   const completed = completedDraft(room, viewer, squads);
   const { dealtTasks, task } = room.players[viewer] ?? {};
   const other = room.players[index];
+  const score = viewScore(room, viewer, squads);
   const opponentTasks = other && viewOpponentTasks(other, room.tasksRevealed === true);
   return {
     status: 'player',
@@ -204,6 +211,7 @@ export function viewRoom(
         ...(opponentTasks && { opponent: opponentTasks }),
       },
     }),
+    ...(score && { score }),
     ...(room.started && {
       draft: {
         offered: room.players[viewer]?.offeredFormations ?? [],

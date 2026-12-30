@@ -2,6 +2,14 @@ export { CARD_VALUES, CARD_VALUES_VERSION, type Value } from './card-values.ts';
 export { generateCards, type Card, type Condition } from './cards.ts';
 export { expiryCutoff } from './expiry.ts';
 export {
+  confirmScore,
+  enterScore,
+  type Score,
+  type ScoreRefusal,
+  type ScoreView,
+  type StoredScore,
+} from './score.ts';
+export {
   approveSwap,
   refuseSwap,
   requestSwap,
