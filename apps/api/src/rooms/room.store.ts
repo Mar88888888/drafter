@@ -3,10 +3,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   approveSwap,
   changeMode,
+  confirmScore,
   chooseFormation,
   dealFormations,
   dealTasks,
   draftedSeat,
+  enterScore,
   offerCards,
   pickCard,
   refuseSwap,
@@ -24,6 +26,8 @@ import {
   type ModeRefusal,
   type PickRefusal,
   type Room,
+  type Score,
+  type ScoreRefusal,
   type Slot,
   type Squads,
   type StartRefusal,
@@ -63,9 +67,9 @@ export class RoomStore {
   }
 
   /** Deletes the expired rooms, or only that one if it has expired. Players go with their room. */
-  async deleteExpired(roomId?: string): Promise<void> {
+  async deleteExpired(roomId?: string, database: Database = this.database): Promise<void> {
     const expired = lte(rooms.lastActivityAt, expiryCutoff(this.now()));
-    await this.database
+    await database
       .delete(rooms)
       .where(roomId === undefined ? expired : and(eq(rooms.id, roomId), expired));
   }
@@ -97,9 +101,10 @@ export class RoomStore {
   async find(
     roomId: string,
     token?: string,
+    database: Database = this.database,
   ): Promise<{ room: Room; viewer: number | undefined } | null> {
-    await this.deleteExpired(roomId);
-    const found = await this.database
+    await this.deleteExpired(roomId, database);
+    const found = await database
       .select()
       .from(players)
       .innerJoin(rooms, eq(players.roomId, rooms.id))
@@ -109,6 +114,7 @@ export class RoomStore {
     const [first] = found;
     if (!first) return null;
     const tokenHash = token === undefined ? undefined : hash(token);
+    const { finalScore, enteredScore } = first.rooms;
     const viewer = found.findIndex((row) => row.players.tokenHash === tokenHash);
     return {
       room: {
@@ -125,6 +131,9 @@ export class RoomStore {
         started: first.rooms.started,
         tasksOn: first.rooms.tasksOn,
         tasksRevealed: first.rooms.tasksRevealed,
+        scoreEntered: finalScore !== null || enteredScore !== null,
+        ...(finalScore && { finalScore }),
+        ...(enteredScore && { enteredScore }),
       },
       viewer: viewer === -1 ? undefined : viewer,
     };
@@ -209,6 +218,38 @@ export class RoomStore {
       }
       return undefined;
     });
+  }
+
+  /** Changes the score. `rule` says what the room becomes, or why nothing changes. */
+  private async changeScore(
+    roomId: string,
+    token: string | undefined,
+    rule: (room: Room, viewer: number | undefined, squads: Squads) => Room | ScoreRefusal,
+  ): Promise<ScoreRefusal | 'not-found' | undefined> {
+    return this.database.transaction(async (transaction) => {
+      // Locks the room, so that two players who act at once do so one after the other.
+      await transaction.select().from(rooms).where(eq(rooms.id, roomId)).for('update');
+      const found = await this.find(roomId, token, transaction);
+      if (!found) return 'not-found';
+      const next = rule(found.room, found.viewer, await this.squads(roomId, transaction));
+      if (typeof next === 'string') return next;
+      await transaction
+        .update(rooms)
+        .set({ finalScore: next.finalScore ?? null, enteredScore: next.enteredScore ?? null })
+        .where(eq(rooms.id, roomId));
+      await this.touch(roomId, transaction);
+      return undefined;
+    });
+  }
+
+  enterScore(roomId: string, token: string | undefined, score: Score) {
+    return this.changeScore(roomId, token, (room, viewer, squads) =>
+      enterScore(room, viewer, squads, score),
+    );
+  }
+
+  confirmScore(roomId: string, token: string | undefined, score: Score) {
+    return this.changeScore(roomId, token, (room, viewer) => confirmScore(room, viewer, score));
   }
 
   /** Does one step of a swap. `rule` says what the position becomes, or why nothing does. */

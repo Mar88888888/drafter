@@ -6,6 +6,7 @@ import { RoomFeed } from './rooms/room.feed.ts';
 import { RoomStore } from './rooms/room.store.ts';
 import { RoomSweeper, SWEEP_MS } from './rooms/room.sweeper.ts';
 import { RoomsController } from './rooms/rooms.controller.ts';
+import { ScoreController } from './rooms/score.controller.ts';
 import { SwapsController } from './rooms/swaps.controller.ts';
 
 interface Options {
@@ -21,7 +22,7 @@ export class AppModule {
   ): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, RoomsController, SwapsController],
+      controllers: [HealthController, RoomsController, ScoreController, SwapsController],
       providers: [
         { provide: DATABASE, useValue: database },
         { provide: CLOCK, useValue: now },

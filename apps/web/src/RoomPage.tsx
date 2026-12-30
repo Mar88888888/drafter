@@ -5,6 +5,7 @@ import { Formations } from './Formations.tsx';
 import { JoinRoom } from './JoinRoom.tsx';
 import { Lobby } from './Lobby.tsx';
 import { OpponentTasks } from './OpponentTasks.tsx';
+import { Score } from './Score.tsx';
 import { Tasks } from './Tasks.tsx';
 import { loadToken } from './token.ts';
 import { watchRoom } from './watchRoom.ts';
@@ -78,6 +79,9 @@ export function RoomPage({ roomId }: { roomId: string }) {
           {room.tasks?.own && <Tasks roomId={roomId} own={room.tasks.own} onChanged={load} />}
           {room.tasks?.opponent && (
             <OpponentTasks tasks={room.tasks.opponent} opponent={room.opponent} />
+          )}
+          {room.score && (
+            <Score roomId={roomId} score={room.score} opponent={room.opponent} onChanged={load} />
           )}
           {room.draft?.completed ? (
             <CompletedDraft

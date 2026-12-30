@@ -1,7 +1,7 @@
 id: FTR-MATCH-1
 intent: INT-MATCH
 title: Enter and confirm the score
-status: approved
+status: implemented
 statements:
   - id: FTR-MATCH-1-S1
     text: 'The system must treat a score as final only when both players have confirmed it.'

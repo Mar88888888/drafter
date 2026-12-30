@@ -1,4 +1,4 @@
-import type { Card } from '@drafter/domain';
+import type { Card, StoredScore } from '@drafter/domain';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -22,6 +22,9 @@ export const rooms = pgTable(
     started: boolean('started').notNull().default(false),
     tasksOn: boolean('tasks_on').notNull().default(false),
     tasksRevealed: boolean('tasks_revealed').notNull().default(false),
+    finalScore: jsonb('final_score').$type<StoredScore>(),
+    /** The score that waits for the other player, and the index of the player who entered it. */
+    enteredScore: jsonb('entered_score').$type<{ score: StoredScore; by: number }>(),
   },
   (table) => [check('rooms_mode_check', sql`${table.mode} in ('own', 'opponent')`)],
 );
