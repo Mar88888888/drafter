@@ -3,28 +3,37 @@ intent: INT-TASK
 title: Reveal the tasks
 status: approved
 statements:
-  - id: FTR-TASK-5-S4
-    text: 'The system must reveal both tasks and both claims together once the score is confirmed and both players have marked their task.'
-    test_cases:
-      - id: FTR-TASK-5-S4-T1
-        given: 'The score is confirmed and player A has marked their task'
-        when: 'Player B marks theirs'
-        then: 'Both players see both tasks and both claims'
-        verify:
-          - type: test
-      - id: FTR-TASK-5-S4-T2
-        given: 'The score is confirmed and neither player has marked their task'
-        when: 'Player A marks theirs'
-        then: "Neither player sees the other's task or claim"
-        verify:
-          - type: test
   - id: FTR-TASK-5-S6
     text: 'The system must show at the reveal the two tasks each player was dealt, with the kept one marked.'
     test_cases:
       - id: FTR-TASK-5-S6-T1
-        given: 'Both players have kept and marked a task'
+        given: 'Tasks are secret and both players have kept one'
         when: 'The tasks are revealed'
         then: "Each player sees the other's two tasks and which one was kept"
+        verify:
+          - type: test
+  - id: FTR-TASK-5-S7
+    text: "The system must reveal both players' tasks as soon as the score is final while tasks are secret."
+    test_cases:
+      - id: FTR-TASK-5-S7-T1
+        given: 'Tasks are secret, both players have kept one and player A has entered a score'
+        when: 'Player B confirms the score'
+        then: "Both players see each other's task"
+        verify:
+          - type: test
+      - id: FTR-TASK-5-S7-T2
+        given: 'Tasks are secret and both players have kept one'
+        when: 'Player A enters a score and player B has not confirmed it'
+        then: "Neither player sees the other's task"
+        verify:
+          - type: test
+  - id: FTR-TASK-5-S8
+    text: "The system must show a player the opponent's claim as soon as it is recorded after the reveal."
+    test_cases:
+      - id: FTR-TASK-5-S8-T1
+        given: 'Secret tasks have been revealed and player A has not marked their task'
+        when: 'Player B marks theirs'
+        then: "Player A sees player B's claim"
         verify:
           - type: test
 considerations:
@@ -34,3 +43,9 @@ considerations:
   - id: FTR-TASK-5-C2
     kind: decision
     text: 'The opponent is not asked to answer a claim, so nothing waits for that.'
+  - id: FTR-TASK-5-C3
+    kind: decision
+    text: "Secret tasks are revealed when both players have confirmed the score, before anyone has marked a task. So a player can see the opponent's task, and possibly their claim, before marking their own."
+  - id: FTR-TASK-5-C4
+    kind: decision
+    text: 'Revealed tasks stay revealed while a correction of the score waits, see FTR-MATCH-1-C8.'
