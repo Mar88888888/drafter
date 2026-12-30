@@ -37,6 +37,8 @@ export const players = pgTable(
     tokenHash: text('token_hash').notNull().unique(),
     offeredFormations: text('offered_formations').array(),
     formation: text('formation'),
+    dealtTasks: text('dealt_tasks').array(),
+    task: text('task'),
   },
   (table) => [
     primaryKey({ columns: [table.roomId, table.seat] }),

@@ -5,6 +5,7 @@ import {
   changeMode,
   chooseFormation,
   dealFormations,
+  dealTasks,
   draftedSeat,
   offerCards,
   pickCard,
@@ -14,6 +15,7 @@ import {
   setTaskVisibility,
   expiryCutoff,
   joinRoom,
+  keepTask,
   startDraft,
   takeSwapCard,
   type DraftMode,
@@ -27,6 +29,7 @@ import {
   type StartRefusal,
   type SwapOffer,
   type SwapRefusal,
+  type TaskRefusal,
   type TaskVisibilityRefusal,
 } from '@drafter/domain';
 import { and, asc, eq, isNotNull, isNull, lte } from 'drizzle-orm';
@@ -68,11 +71,8 @@ export class RoomStore {
   }
 
   /** Records that a player did something in the room just now. */
-  async touch(roomId: string): Promise<void> {
-    await this.database
-      .update(rooms)
-      .set({ lastActivityAt: this.now() })
-      .where(eq(rooms.id, roomId));
+  async touch(roomId: string, database: Database = this.database): Promise<void> {
+    await database.update(rooms).set({ lastActivityAt: this.now() }).where(eq(rooms.id, roomId));
   }
 
   /** Stores a new room and returns its ID and the creator's secret token. */
@@ -112,11 +112,15 @@ export class RoomStore {
     const viewer = found.findIndex((row) => row.players.tokenHash === tokenHash);
     return {
       room: {
-        players: found.map(({ players: { nickname, offeredFormations, formation } }) => ({
-          nickname,
-          ...(offeredFormations && { offeredFormations }),
-          ...(formation !== null && { formation }),
-        })),
+        players: found.map(
+          ({ players: { nickname, offeredFormations, formation, dealtTasks, task } }) => ({
+            nickname,
+            ...(offeredFormations && { offeredFormations }),
+            ...(formation !== null && { formation }),
+            ...(dealtTasks && { dealtTasks }),
+            ...(task !== null && { task }),
+          }),
+        ),
         mode: first.rooms.mode,
         started: first.rooms.started,
         tasksOn: first.rooms.tasksOn,
@@ -127,8 +131,8 @@ export class RoomStore {
   }
 
   /** The positions that have cards, for the squad of each player. */
-  async squads(roomId: string): Promise<Squads> {
-    const found = await this.database.select().from(slots).where(eq(slots.roomId, roomId));
+  async squads(roomId: string, database: Database = this.database): Promise<Squads> {
+    const found = await database.select().from(slots).where(eq(slots.roomId, roomId));
     const squads = [new Map<number, Slot>(), new Map<number, Slot>()];
     for (const { seat, slot, offered, picked, swapRequested, swapCards } of found) {
       squads[seat - 1]!.set(slot, {
@@ -163,7 +167,7 @@ export class RoomStore {
     return undefined;
   }
 
-  /** Stores the card a player picked for a position. */
+  /** Stores the card a player picked for a position. The last pick of the draft deals the tasks. */
   async pick(
     roomId: string,
     token: string | undefined,
@@ -177,22 +181,34 @@ export class RoomStore {
     const owner = viewer === undefined ? 0 : draftedSeat(room, viewer);
     const picked = pickCard(room, viewer, squads[owner]?.get(slot), index);
     if (typeof picked === 'string') return picked;
-    const updated = await this.database
-      .update(slots)
-      .set({ picked: index })
-      .where(
-        and(
-          eq(slots.roomId, roomId),
-          eq(slots.seat, owner + 1),
-          eq(slots.slot, slot),
-          isNull(slots.picked),
-        ),
-      )
-      .returning({ slot: slots.slot });
-    // Another of the player's tabs may have picked since the position was read.
-    if (updated.length === 0) return 'filled';
-    await this.touch(roomId);
-    return undefined;
+    return this.database.transaction(async (transaction) => {
+      const updated = await transaction
+        .update(slots)
+        .set({ picked: index })
+        .where(
+          and(
+            eq(slots.roomId, roomId),
+            eq(slots.seat, owner + 1),
+            eq(slots.slot, slot),
+            isNull(slots.picked),
+          ),
+        )
+        .returning({ slot: slots.slot });
+      // Another of the player's tabs may have picked since the position was read.
+      if (updated.length === 0) return 'filled';
+      // This locks the room's row until the commit. So if both players make their last pick at once,
+      // the second one reads the squads after the first pick is stored, and deals the tasks.
+      await this.touch(roomId, transaction);
+      const squadsNow = await this.squads(roomId, transaction);
+      const dealt = dealTasks(room, squadsNow, (count) => randomInt(count));
+      for (const [seat, { dealtTasks }] of (dealt?.players ?? []).entries()) {
+        await transaction
+          .update(players)
+          .set({ dealtTasks: [...dealtTasks!] })
+          .where(and(eq(players.roomId, roomId), eq(players.seat, seat + 1)));
+      }
+      return undefined;
+    });
   }
 
   /** Does one step of a swap. `rule` says what the position becomes, or why nothing does. */
@@ -336,6 +352,29 @@ export class RoomStore {
       .returning({ seat: players.seat });
     // Another of the player's tabs may have chosen since the room was read.
     if (updated.length === 0) return 'already-chosen';
+    await this.touch(roomId);
+    return undefined;
+  }
+
+  /** Stores the task a player keeps, if they may keep it. */
+  async keepTask(
+    roomId: string,
+    token: string | undefined,
+    task: string,
+  ): Promise<TaskRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const kept = keepTask(found.room, found.viewer, task);
+    if (typeof kept === 'string') return kept;
+    const updated = await this.database
+      .update(players)
+      .set({ task })
+      .where(
+        and(eq(players.roomId, roomId), eq(players.seat, found.viewer! + 1), isNull(players.task)),
+      )
+      .returning({ seat: players.seat });
+    // Another of the player's tabs may have kept one since the room was read.
+    if (updated.length === 0) return 'already-kept';
     await this.touch(roomId);
     return undefined;
   }

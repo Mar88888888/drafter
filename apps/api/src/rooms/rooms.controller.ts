@@ -134,6 +134,27 @@ export class RoomsController {
     this.picked(roomId, await this.store.pick(roomId, token, Number(slot), index));
   }
 
+  @Put(':roomId/task')
+  async keepTask(
+    @Param('roomId') roomId: string,
+    @Body() body: unknown,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    const task = (body as { task?: unknown } | undefined)?.task;
+    const refusal = await this.store.keepTask(
+      roomId,
+      tokenIn(authorization),
+      typeof task === 'string' ? task : '',
+    );
+    if (refusal === 'not-found') throw new NotFoundException();
+    if (refusal === 'not-player') throw new ForbiddenException();
+    if (refusal === 'not-offered') throw new BadRequestException('Task was not dealt');
+    if (refusal === 'not-dealt') throw new ConflictException('No tasks have been dealt');
+    if (refusal === 'already-kept') throw new ConflictException('Task already kept');
+    if (refusal === 'score-entered') throw new ConflictException('The score has been entered');
+    this.feed.publish(roomId);
+  }
+
   @Get(':roomId')
   async find(
     @Param('roomId') roomId: string,

@@ -1,7 +1,7 @@
 import { generateCards, type Card } from './cards.ts';
 import { squadPickRefusal, type RandomIndex } from './formation-choice.ts';
 import { FORMATIONS } from './formations.ts';
-import type { Room } from './room.ts';
+import type { Room, Squads } from './room.ts';
 
 /** One position of a squad: the cards offered for it, and which of them was picked. */
 export interface Slot {
@@ -23,6 +23,14 @@ export type PickRefusal =
 /** Whose squad the viewer drafts. */
 export function draftedSeat(room: Room, viewer: number): number {
   return room.mode === 'own' ? viewer : 1 - viewer;
+}
+
+export const isPicked = (slot: Slot): slot is Slot & { picked: number } =>
+  slot.picked !== undefined;
+
+/** Whether both squads have 11 rule cards. */
+export function areFull(squads: Squads): boolean {
+  return [0, 1].every((seat) => [...(squads[seat]?.values() ?? [])].filter(isPicked).length === 11);
 }
 
 function positionAt(room: Room, viewer: number | undefined, slot: number) {

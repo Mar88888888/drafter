@@ -37,12 +37,14 @@ export {
   type StartRefusal,
   type TaskVisibilityRefusal,
 } from './lobby.ts';
+export { dealTasks, keepTask, TASKS, TASKS_VERSION, type Task, type TaskRefusal } from './tasks.ts';
 export {
   createRoom,
   joinRoom,
   viewRoom,
   type DraftView,
   type JoinRefusal,
+  type OwnTasks,
   type Player,
   type Room,
   type RoomView,
