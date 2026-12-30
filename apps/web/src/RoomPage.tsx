@@ -4,6 +4,7 @@ import { CompletedDraft } from './CompletedDraft.tsx';
 import { Formations } from './Formations.tsx';
 import { JoinRoom } from './JoinRoom.tsx';
 import { Lobby } from './Lobby.tsx';
+import { OpponentTasks } from './OpponentTasks.tsx';
 import { Tasks } from './Tasks.tsx';
 import { loadToken } from './token.ts';
 import { watchRoom } from './watchRoom.ts';
@@ -75,6 +76,9 @@ export function RoomPage({ roomId }: { roomId: string }) {
           {room.opponentOffline && <p>Your opponent is offline.</p>}
           <Lobby roomId={roomId} room={room} onChanged={load} />
           {room.tasks?.own && <Tasks roomId={roomId} own={room.tasks.own} onChanged={load} />}
+          {room.tasks?.opponent && (
+            <OpponentTasks tasks={room.tasks.opponent} opponent={room.opponent} />
+          )}
           {room.draft?.completed ? (
             <CompletedDraft
               roomId={roomId}
