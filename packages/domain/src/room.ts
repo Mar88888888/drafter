@@ -1,6 +1,7 @@
 import type { Card } from './cards.ts';
 import type { DraftMode } from './lobby.ts';
 import { draftedSeat, type Slot, type SlotView } from './picking.ts';
+import { viewResult, type ResultView } from './result.ts';
 import { viewScore, type ScoreView, type StoredScore } from './score.ts';
 import { TASKS, type Task } from './task-list.ts';
 
@@ -112,6 +113,8 @@ export type RoomView =
       tasks?: { revealed: boolean; own?: OwnTasks; opponent?: OpponentTasks };
       /** Once a score can be entered. */
       score?: ScoreView;
+      /** Once the score is final and every task is marked. */
+      result?: ResultView;
     }
   | { status: 'open' }
   | { status: 'full' };
@@ -198,6 +201,7 @@ export function viewRoom(
   const { dealtTasks, task, claim } = room.players[viewer] ?? {};
   const other = room.players[index];
   const score = viewScore(room, viewer, squads);
+  const result = viewResult(room, viewer);
   // Secret tasks are revealed once the score is final.
   const revealed = room.tasksRevealed === true || room.finalScore !== undefined;
   const opponentTasks = other && viewOpponentTasks(other, revealed);
@@ -218,6 +222,7 @@ export function viewRoom(
       },
     }),
     ...(score && { score }),
+    ...(result && { result }),
     ...(room.started && {
       draft: {
         offered: room.players[viewer]?.offeredFormations ?? [],

@@ -1,7 +1,7 @@
 id: FTR-MATCH-2
 intent: INT-MATCH
 title: Calculate the result
-status: approved
+status: implemented
 statements:
   - id: FTR-MATCH-2-S8
     text: 'The system must calculate the result only once the score is final and every player with a task has marked it.'

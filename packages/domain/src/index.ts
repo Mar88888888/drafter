@@ -2,6 +2,7 @@ export { CARD_VALUES, CARD_VALUES_VERSION, type Value } from './card-values.ts';
 export { generateCards, type Card, type Condition } from './cards.ts';
 export { isClaim, markTask, type ClaimRefusal } from './claims.ts';
 export { expiryCutoff } from './expiry.ts';
+export { type PlayerResult, type ResultView } from './result.ts';
 export {
   confirmScore,
   enterScore,
