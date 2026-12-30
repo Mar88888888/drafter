@@ -1,7 +1,7 @@
 id: FTR-TASK-1
 intent: INT-TASK
 title: Choose one of two tasks
-status: approved
+status: implemented
 statements:
   - id: FTR-TASK-1-S5
     text: 'The system must not deal tasks until both squads have 11 rule cards.'

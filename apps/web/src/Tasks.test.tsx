@@ -84,7 +84,7 @@ describe('choosing a task', () => {
     expect(screen.queryByRole('button', { name: HARD })).toBeNull();
   });
 
-  it('FTR-TASK-1-S7-T1 says so when the choice is rejected', async () => {
+  it('FTR-TASK-1-S6-T1 says so when the choice is rejected', async () => {
     refuse = true;
     await openRoom();
 
