@@ -67,7 +67,7 @@ considerations:
   - id: FTR-TASK-1-C1
     kind: decision
     text: |-
-      The tasks for FC 27. IDs are stable. An easy task is worth 1 point and a hard task 3.
+      The tasks for FC 27. IDs are stable. An easy task is worth 1 extra goal and a hard task 3, see FTR-MATCH-2.
       Rules:
         - Own goals and penalty shoot-outs never count.
         - Extra time counts, except where a task names a half or a minute.
