@@ -1,7 +1,7 @@
 id: FTR-TASK-2
 intent: INT-TASK
 title: Keep tasks secret, or show them
-status: implemented
+status: approved
 statements:
   - id: FTR-TASK-2-S4
     text: The system must tell a player that the opponent has a task once the opponent has kept one.
@@ -32,17 +32,6 @@ statements:
           - type: test
           - type: model_check
             property: "With secret tasks, in every state before the reveal, nothing sent to a player contains the opponent's task"
-  - id: FTR-TASK-2-S8
-    text: "The system must not send a player the opponent's claim before the reveal while tasks are secret."
-    test_cases:
-      - id: FTR-TASK-2-S8-T1
-        given: 'Tasks are on and secret, and the reveal has not happened, and player B has marked their task'
-        when: 'The server sends player A any data'
-        then: 'The data does not say how player B marked it'
-        verify:
-          - type: test
-          - type: model_check
-            property: "With secret tasks, in every state before the reveal, nothing sent to a player contains the opponent's claim"
   - id: FTR-TASK-2-S10
     text: 'The system must show a player which task the opponent kept as soon as it is kept while tasks are revealed.'
     test_cases:
@@ -88,6 +77,9 @@ considerations:
   - id: FTR-TASK-2-C2
     kind: decision
     text: 'Before the reveal the opponent sees whether a kept task is easy or hard, but not the task.'
+  - id: FTR-TASK-2-C4
+    kind: decision
+    text: 'No claim has to be kept secret. A task can only be marked once the score is final, and secret tasks are revealed at that moment, see FTR-TASK-5-S7.'
   - id: FTR-TASK-2-C3
     kind: risk
     text: >-
