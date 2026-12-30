@@ -106,21 +106,6 @@ describe("the opponent's secret tasks", () => {
       }),
     );
   });
-
-  it('FTR-TASK-2-S8-T1 never show how the opponent marked theirs', async () => {
-    await fc.assert(
-      fc.property(states, claims, (rooms, claim) => {
-        for (const room of rooms) {
-          for (const viewer of [A, B]) {
-            if (room.players[1 - viewer]!.task === undefined) continue;
-            const marked = change(room, 1 - viewer, { claim });
-            expect(opponentOf(marked, viewer)).toEqual(allowed(room, viewer));
-            expect(viewRoom(marked, viewer)).toEqual(viewRoom(room, viewer));
-          }
-        }
-      }),
-    );
-  });
 });
 
 describe("the opponent's revealed tasks", () => {

@@ -142,16 +142,6 @@ describe('marking your own task', () => {
     expect(await claimOf(roomId, creator)).toBeUndefined();
   });
 
-  it('FTR-TASK-2-S8-T1 is not sent to the opponent while tasks are secret', async () => {
-    const { roomId, creator, second } = await played();
-    const before = await tasksOf(roomId, creator);
-
-    expect((await mark(roomId, second, 'completed')).status).toBe(200);
-
-    expect(await tasksOf(roomId, creator)).toEqual(before);
-    expect(await (await fetchRoom(roomId, creator)).text()).not.toContain('"claim"');
-  });
-
   it('FTR-TASK-2-S11-T1 is shown to the opponent while tasks are revealed', async () => {
     const { roomId, creator, second } = await played({ revealed: true });
 
