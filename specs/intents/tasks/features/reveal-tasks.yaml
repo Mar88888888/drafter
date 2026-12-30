@@ -1,7 +1,7 @@
 id: FTR-TASK-5
 intent: INT-TASK
 title: Reveal the tasks
-status: approved
+status: implemented
 statements:
   - id: FTR-TASK-5-S6
     text: 'The system must show at the reveal the two tasks each player was dealt, with the kept one marked.'
