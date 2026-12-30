@@ -76,7 +76,14 @@ export function RoomPage({ roomId }: { roomId: string }) {
           </p>
           {room.opponentOffline && <p>Your opponent is offline.</p>}
           <Lobby roomId={roomId} room={room} onChanged={load} />
-          {room.tasks?.own && <Tasks roomId={roomId} own={room.tasks.own} onChanged={load} />}
+          {room.tasks?.own && (
+            <Tasks
+              roomId={roomId}
+              own={room.tasks.own}
+              scoreFinal={!!room.score?.final}
+              onChanged={load}
+            />
+          )}
           {room.tasks?.opponent && (
             <OpponentTasks tasks={room.tasks.opponent} opponent={room.opponent} />
           )}

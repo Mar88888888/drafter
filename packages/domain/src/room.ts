@@ -40,6 +40,8 @@ export interface OwnTasks {
   /** The easy one first. */
   dealt: readonly string[];
   kept: string | null;
+  /** Once they have marked it. */
+  claim?: Claim;
 }
 
 /** What a player may know about the opponent's tasks. Only `difficulty` is there while they are secret. */
@@ -193,7 +195,7 @@ export function viewRoom(
   }
   const index = room.players.findIndex((_, other) => other !== viewer);
   const completed = completedDraft(room, viewer, squads);
-  const { dealtTasks, task } = room.players[viewer] ?? {};
+  const { dealtTasks, task, claim } = room.players[viewer] ?? {};
   const other = room.players[index];
   const score = viewScore(room, viewer, squads);
   const opponentTasks = other && viewOpponentTasks(other, room.tasksRevealed === true);
@@ -207,7 +209,9 @@ export function viewRoom(
     ...(room.tasksOn && {
       tasks: {
         revealed: room.tasksRevealed === true,
-        ...(dealtTasks && { own: { dealt: dealtTasks, kept: task ?? null } }),
+        ...(dealtTasks && {
+          own: { dealt: dealtTasks, kept: task ?? null, ...(claim && { claim }) },
+        }),
         ...(opponentTasks && { opponent: opponentTasks }),
       },
     }),

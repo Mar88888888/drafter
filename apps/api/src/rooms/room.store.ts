@@ -18,8 +18,11 @@ import {
   expiryCutoff,
   joinRoom,
   keepTask,
+  markTask,
   startDraft,
   takeSwapCard,
+  type Claim,
+  type ClaimRefusal,
   type DraftMode,
   type FormationRefusal,
   type JoinRefusal,
@@ -119,12 +122,13 @@ export class RoomStore {
     return {
       room: {
         players: found.map(
-          ({ players: { nickname, offeredFormations, formation, dealtTasks, task } }) => ({
+          ({ players: { nickname, offeredFormations, formation, dealtTasks, task, claim } }) => ({
             nickname,
             ...(offeredFormations && { offeredFormations }),
             ...(formation !== null && { formation }),
             ...(dealtTasks && { dealtTasks }),
             ...(task !== null && { task }),
+            ...(claim && { claim }),
           }),
         ),
         mode: first.rooms.mode,
@@ -416,6 +420,29 @@ export class RoomStore {
       .returning({ seat: players.seat });
     // Another of the player's tabs may have kept one since the room was read.
     if (updated.length === 0) return 'already-kept';
+    await this.touch(roomId);
+    return undefined;
+  }
+
+  /** Stores how a player marked their own task, if they may mark it. */
+  async markTask(
+    roomId: string,
+    token: string | undefined,
+    claim: Claim,
+  ): Promise<ClaimRefusal | 'not-found' | undefined> {
+    const found = await this.find(roomId, token);
+    if (!found) return 'not-found';
+    const marked = markTask(found.room, found.viewer, claim);
+    if (typeof marked === 'string') return marked;
+    const updated = await this.database
+      .update(players)
+      .set({ claim })
+      .where(
+        and(eq(players.roomId, roomId), eq(players.seat, found.viewer! + 1), isNull(players.claim)),
+      )
+      .returning({ seat: players.seat });
+    // Another of the player's tabs may have marked it since the room was read.
+    if (updated.length === 0) return 'already-marked';
     await this.touch(roomId);
     return undefined;
   }

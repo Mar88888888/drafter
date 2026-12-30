@@ -42,6 +42,7 @@ export const players = pgTable(
     formation: text('formation'),
     dealtTasks: text('dealt_tasks').array(),
     task: text('task'),
+    claim: text('claim', { enum: ['completed', 'not-completed'] }),
   },
   (table) => [
     primaryKey({ columns: [table.roomId, table.seat] }),
