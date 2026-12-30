@@ -49,8 +49,8 @@ statements:
     text: 'The system must reject a claim from a player who has no task.'
     test_cases:
       - id: FTR-TASK-3-S7-T1
-        given: 'The score is confirmed and a player never kept a task'
-        when: 'They try to mark a task'
+        given: 'Tasks are off and the score is confirmed'
+        when: 'A player tries to mark a task'
         then: 'The claim is rejected'
         verify:
           - type: test
