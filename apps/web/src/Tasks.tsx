@@ -1,16 +1,12 @@
-import { TASKS, type OwnTasks } from '@drafter/domain';
+import type { OwnTasks } from '@drafter/domain';
 import { useState } from 'react';
+import { describeTask } from './describeTask.ts';
 import { sendToRoom } from './sendToRoom.ts';
 
 interface Props {
   roomId: string;
   own: OwnTasks;
   onChanged: () => void;
-}
-
-function describeTask(id: string): string {
-  const task = TASKS.find((other) => other.id === id);
-  return task ? `${task.text} (${task.difficulty})` : id;
 }
 
 export function Tasks({ roomId, own, onChanged }: Props) {

@@ -1,7 +1,7 @@
 id: FTR-TASK-2
 intent: INT-TASK
 title: Keep tasks secret, or show them
-status: approved
+status: implemented
 statements:
   - id: FTR-TASK-2-S4
     text: The system must tell a player that the opponent has a task once the opponent has kept one.

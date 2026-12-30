@@ -1,6 +1,10 @@
 import type { Card } from './cards.ts';
 import type { DraftMode } from './lobby.ts';
 import { draftedSeat, type Slot, type SlotView } from './picking.ts';
+import { TASKS, type Task } from './task-list.ts';
+
+/** How a player marked their own task after the match. */
+export type Claim = 'completed' | 'not-completed';
 
 export interface Player {
   nickname: string;
@@ -11,6 +15,8 @@ export interface Player {
   dealtTasks?: readonly string[];
   /** The ID of the task they kept. */
   task?: string;
+  /** Set once they have marked it. */
+  claim?: Claim;
 }
 
 /** A full squad, as both players see it once the draft is completed. */
@@ -33,6 +39,17 @@ export interface OwnTasks {
   /** The easy one first. */
   dealt: readonly string[];
   kept: string | null;
+}
+
+/** What a player may know about the opponent's tasks. Only `difficulty` is there while they are secret. */
+export interface OpponentTasks {
+  /** Of the task the opponent kept. Null while they haven't kept one. */
+  difficulty: Task['difficulty'] | null;
+  /** The IDs of the two tasks dealt to the opponent, the easy one first. */
+  dealt?: readonly string[];
+  /** The ID of the one they kept. */
+  kept?: string;
+  claim?: Claim;
 }
 
 /** What a player may know about the draft once it has started. */
@@ -86,7 +103,7 @@ export type RoomView =
       started: boolean;
       draft?: DraftView;
       /** Only while tasks are on. */
-      tasks?: { revealed: boolean; own?: OwnTasks };
+      tasks?: { revealed: boolean; own?: OwnTasks; opponent?: OpponentTasks };
     }
   | { status: 'open' }
   | { status: 'full' };
@@ -131,6 +148,22 @@ function completedDraft(room: Room, viewer: number, squads: Squads): DraftView['
   return own && opponent ? { own, opponent } : undefined;
 }
 
+/** What the other player may know of a player's tasks, or undefined if that is nothing. */
+function viewOpponentTasks(
+  { dealtTasks, task, claim }: Player,
+  revealed: boolean,
+): OpponentTasks | undefined {
+  const difficulty = TASKS.find(({ id }) => id === task)?.difficulty ?? null;
+  if (!revealed) return difficulty === null ? undefined : { difficulty };
+  if (!dealtTasks) return undefined;
+  return {
+    difficulty,
+    dealt: dealtTasks,
+    ...(task !== undefined && { kept: task }),
+    ...(claim && { claim }),
+  };
+}
+
 /** The room with the newcomer in it, or why they can't join. */
 export function joinRoom(room: Room, nickname: string): Room | JoinRefusal {
   if (room.players.length >= MAX_PLAYERS) return 'room-full';
@@ -155,6 +188,8 @@ export function viewRoom(
   const index = room.players.findIndex((_, other) => other !== viewer);
   const completed = completedDraft(room, viewer, squads);
   const { dealtTasks, task } = room.players[viewer] ?? {};
+  const other = room.players[index];
+  const opponentTasks = other && viewOpponentTasks(other, room.tasksRevealed === true);
   return {
     status: 'player',
     opponent: room.players[index]?.nickname ?? null,
@@ -165,8 +200,8 @@ export function viewRoom(
     ...(room.tasksOn && {
       tasks: {
         revealed: room.tasksRevealed === true,
-        // Only the viewer's own: the opponent's tasks may be secret.
         ...(dealtTasks && { own: { dealt: dealtTasks, kept: task ?? null } }),
+        ...(opponentTasks && { opponent: opponentTasks }),
       },
     }),
     ...(room.started && {
