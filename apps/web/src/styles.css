@@ -76,6 +76,7 @@ a {
 }
 [role='alert'] {
   background: var(--yellow);
+  color: var(--ink);
   border: 3px solid var(--ink);
   padding: 10px 14px;
   font-weight: 700;
@@ -143,8 +144,32 @@ a {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
 .invite a {
   user-select: all;
+}
+.copy {
+  flex: none;
+  /* Wide enough for both of its texts, so nothing moves. */
+  min-width: 8em;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: #fff;
+  font: 400 16px/1.15 var(--display);
+}
+.small .copy {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.copy:hover {
+  background: #fff;
+  color: var(--ink);
 }
 .invite.small {
   order: 9;

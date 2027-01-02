@@ -6,6 +6,7 @@ import { JoinRoom } from './JoinRoom.tsx';
 import { Lobby } from './Lobby.tsx';
 import { OpponentTasks } from './OpponentTasks.tsx';
 import { Result } from './Result.tsx';
+import { RoomLink } from './RoomLink.tsx';
 import { Score } from './Score.tsx';
 import { Tasks } from './Tasks.tsx';
 import { loadToken } from './token.ts';
@@ -118,10 +119,7 @@ function PlayerRoom({ roomId, room, load }: PlayerRoomProps) {
         <p>{opponent === null ? 'Waiting for your opponent.' : `Opponent: ${opponent}`}</p>
         {room.opponentOffline && <p className="offline">Your opponent is offline.</p>}
       </div>
-      <p className={opponent === null ? 'invite' : 'invite small'}>
-        {opponent === null ? 'Send this link to your friend: ' : 'Link to this room: '}
-        <a href={link}>{link}</a>
-      </p>
+      <RoomLink link={link} waiting={opponent === null} />
       <Lobby roomId={roomId} room={room} onChanged={load} />
       {result && <Result result={result} opponent={opponent} />}
       {matchFirst ? [match, squads] : [squads, match]}
