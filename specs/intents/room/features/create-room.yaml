@@ -1,7 +1,7 @@
 id: FTR-ROOM-1
 intent: INT-ROOM
 title: Create and share a room
-status: implemented
+status: approved
 statements:
   - id: FTR-ROOM-1-S1
     text: The system must create a room when a player asks for one with a valid nickname, with that player in it.
@@ -81,6 +81,33 @@ statements:
         then: Every room ID is different and at least 22 characters long
         verify:
           - type: test
+  - id: FTR-ROOM-1-S7
+    text: The system must copy the room's link when a player presses the copy button next to it.
+    test_cases:
+      - id: FTR-ROOM-1-S7-T1
+        given: A player sees the link of their room
+        when: They press the copy button next to it
+        then: The clipboard contains exactly that link
+        verify:
+          - type: test
+  - id: FTR-ROOM-1-S8
+    text: The system must show "Copied" on the copy button for 2 seconds after the link is copied.
+    test_cases:
+      - id: FTR-ROOM-1-S8-T1
+        given: A player sees the link of their room
+        when: They press the copy button and the link is copied
+        then: The button says "Copied", and 2 seconds later it offers to copy again
+        verify:
+          - type: test
+  - id: FTR-ROOM-1-S9
+    text: The system must ask the player to copy the link by hand if the browser does not copy it.
+    test_cases:
+      - id: FTR-ROOM-1-S9-T1
+        given: The browser refuses to copy
+        when: The player presses the copy button
+        then: The button does not say "Copied", and a message asks the player to copy the link by hand
+        verify:
+          - type: test
 considerations:
   - id: FTR-ROOM-1-C1
     kind: decision
@@ -107,3 +134,6 @@ considerations:
     text: >-
       Room IDs contain only letters and digits, so that chat apps don't break invite links. They stay at
       least as hard to guess as 16 random bytes, which takes 22 or more such characters.
+  - id: FTR-ROOM-1-C7
+    kind: decision
+    text: The copy button is next to the link wherever a room shows it, for both players.

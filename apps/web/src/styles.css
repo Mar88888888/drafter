@@ -334,15 +334,15 @@ a {
 .five > button {
   width: calc(33.33% - 6px);
 }
-.five > button:hover .sticker,
-.five > button:focus-visible .sticker {
+.five > button[aria-pressed='true'] .sticker {
   --paper: var(--yellow);
+}
+.five > button:is(:hover, :focus-visible, [aria-pressed='true']) .sticker {
   rotate: -5deg;
   scale: 1.06;
   filter: drop-shadow(6px 11px 0 #23123a77);
 }
-.five > button:hover,
-.five > button:focus-visible {
+.five > button:is(:hover, :focus-visible, [aria-pressed='true']) {
   position: relative;
   z-index: 2;
 }
@@ -350,9 +350,13 @@ a {
 .own-squad .slot .sticker:not(.empty) {
   --paper: #fff;
 }
-.own-squad .five > button:hover .sticker,
-.own-squad .five > button:focus-visible .sticker {
+.own-squad .five > button[aria-pressed='true'] .sticker {
   --paper: var(--his);
+}
+.confirm {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
 }
 .back {
   display: block;
