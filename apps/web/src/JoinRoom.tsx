@@ -1,4 +1,5 @@
 import { INVALID_NICKNAME, NicknameForm, postNickname } from './NicknameForm.tsx';
+import { Welcome } from './Welcome.tsx';
 import { saveToken } from './token.ts';
 
 interface Props {
@@ -20,10 +21,12 @@ export function JoinRoom({ roomId, onJoined, onRefused }: Props) {
   }
 
   return (
-    <NicknameForm
-      button="Join room"
-      onSubmit={join}
-      failure="You could not join the room. Try again."
-    />
+    <Welcome title="Your friend is waiting for you.">
+      <NicknameForm
+        button="Join room"
+        onSubmit={join}
+        failure="You could not join the room. Try again."
+      />
+    </Welcome>
   );
 }

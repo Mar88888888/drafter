@@ -1,4 +1,4 @@
-import type { Claim, OwnTasks } from '@drafter/domain';
+import { TASKS, type Claim, type OwnTasks } from '@drafter/domain';
 import { useState } from 'react';
 import { describeClaim } from './describeClaim.ts';
 import { describeTask } from './describeTask.ts';
@@ -27,31 +27,47 @@ export function Tasks({ roomId, own, scoreFinal, onChanged }: Props) {
   }
 
   return (
-    <>
+    <section className={own.kept === null ? 'panel tasks choosing' : 'panel tasks'}>
       {own.kept === null ? (
         <>
           <h2>Choose your task</h2>
-          {own.dealt.map((id) => (
-            <button key={id} onClick={() => void send('task', { task: id })}>
-              {describeTask(id)}
-            </button>
-          ))}
+          <div className="task-cards">
+            {own.dealt.map((id) => {
+              const task = TASKS.find((other) => other.id === id);
+              return (
+                <button
+                  key={id}
+                  className={`task ${task?.difficulty}`}
+                  aria-label={describeTask(id)}
+                  onClick={() => void send('task', { task: id })}
+                >
+                  <b>{task?.difficulty === 'easy' ? 'Easy' : 'Hard'}</b>
+                  <span>{task?.text}</span>
+                  <i>{task?.difficulty === 'easy' ? '+1 goal' : '+3 goals'}</i>
+                </button>
+              );
+            })}
+          </div>
           <p>You can't change it later.</p>
         </>
       ) : (
         <>
           <h2>Your task</h2>
-          <p>{describeTask(own.kept)}</p>
+          <p className="task-text">{describeTask(own.kept)}</p>
           {own.claim && <p>You marked it as {describeClaim(own.claim)}.</p>}
           {scoreFinal && !own.claim && (
-            <>
-              <button onClick={() => mark('completed')}>I completed it</button>
-              <button onClick={() => mark('not-completed')}>I did not complete it</button>
-            </>
+            <div className="buttons">
+              <button className="do" onClick={() => mark('completed')}>
+                I completed it
+              </button>
+              <button className="do second" onClick={() => mark('not-completed')}>
+                I did not complete it
+              </button>
+            </div>
           )}
         </>
       )}
       {failed && <p role="alert">That did not work. Try again.</p>}
-    </>
+    </section>
   );
 }
