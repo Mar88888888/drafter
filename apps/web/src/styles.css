@@ -758,7 +758,24 @@ p.tag {
   --paper: #fff;
 }
 .answer .five > button:is(:hover, :focus-visible) .sticker {
+  --paper: #fff;
+}
+.answer .five > button[aria-pressed='true'] .sticker {
   --paper: var(--his);
+  rotate: -5deg;
+  scale: 1.06;
+  filter: drop-shadow(6px 11px 0 #23123a77);
+}
+/* Both are as tall as each other, so the cards don't move when the button comes. */
+.answer > .hint,
+.five + .do {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  max-width: 560px;
+  min-height: 58px;
+  margin: 14px auto 0;
+  text-align: center;
 }
 .request {
   display: flex;
@@ -1045,6 +1062,10 @@ p.tag {
   }
   .answer .five > button {
     width: min(15vw, 24dvh);
+  }
+  .answer > .hint,
+  .five + .do {
+    min-height: 70px;
   }
   .answer legend {
     float: none;

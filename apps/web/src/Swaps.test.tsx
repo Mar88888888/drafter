@@ -106,7 +106,19 @@ describe('swapping a rule card', () => {
 
     expect(mine.getAllByRole('button')).toHaveLength(5);
     fireEvent.click(mine.getByRole('button', { name: 'max rating 83' }));
+    fireEvent.click(mine.getByRole('button', { name: 'Put it in your squad' }));
 
     await asks('swaps/0/card', { method: 'PUT', ...sentBody({ card: 2 }) });
+  });
+
+  it('FTR-DRAFT-5-S9-T1 keeps the swapped card until the new one is confirmed', async () => {
+    own = { 0: { approved: true, cards: [81, 82, 83, 84, 85].map(card) } };
+    const { mine } = await openRoom();
+
+    fireEvent.click(mine.getByRole('button', { name: 'max rating 83' }));
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fetch).not.toHaveBeenCalledWith('/api/rooms/abc/swaps/0/card', expect.anything());
+    expect(mine.getByText('max rating 80')).toBeDefined();
   });
 });
