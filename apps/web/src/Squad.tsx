@@ -35,6 +35,9 @@ const NAMES: Record<Position, string> = {
 
 export function Squad({ roomId, formation, positions, slots, own, opponent, onChanged }: Props) {
   const [chosen, setChosen] = useState<number>();
+  /** The card that waits to be confirmed. */
+  const [selected, setSelected] = useState<number>();
+  /** The card under the pointer, shown on the pitch instead of the selected one. */
   const [preview, setPreview] = useState<number>();
   const [failed, setFailed] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -62,6 +65,7 @@ export function Squad({ roomId, formation, positions, slots, own, opponent, onCh
 
   function choose(index: number) {
     setChosen(index);
+    setSelected(undefined);
     setPreview(undefined);
     void send(`slots/${index}/cards`, 'POST');
   }
@@ -102,8 +106,8 @@ export function Squad({ roomId, formation, positions, slots, own, opponent, onCh
                 </>
               );
             }
-            const tried =
-              index === chosen && preview !== undefined ? offered?.[preview] : undefined;
+            const shown = preview ?? selected;
+            const tried = index === chosen && shown !== undefined ? offered?.[shown] : undefined;
             return (
               <button
                 className={index === chosen ? 'slot now' : 'slot'}
@@ -140,7 +144,8 @@ export function Squad({ roomId, formation, positions, slots, own, opponent, onCh
                 {offered.map((card, index) => (
                   <button
                     key={index}
-                    onClick={() => void send(`slots/${chosen}/card`, 'PUT', { card: index })}
+                    aria-pressed={index === selected}
+                    onClick={() => setSelected(index)}
                     onPointerEnter={() => setPreview(index)}
                     onPointerLeave={() => setPreview(undefined)}
                     onFocus={() => setPreview(index)}
@@ -151,8 +156,21 @@ export function Squad({ roomId, formation, positions, slots, own, opponent, onCh
                 ))}
               </fieldset>
               <p>
-                Tap one and it's {whose} {NAMES[positions[chosen!]!]}. You can't change it later.
+                It becomes {whose} {NAMES[positions[chosen!]!]}. You can't change it later.
               </p>
+              <button
+                className="do confirm"
+                disabled={selected === undefined}
+                onClick={() => void send(`slots/${chosen}/card`, 'PUT', { card: selected })}
+              >
+                {own ? (
+                  'Put it in your squad'
+                ) : (
+                  <>
+                    Force it on <Name>{opponent}</Name>
+                  </>
+                )}
+              </button>
               <button className="back" onClick={() => setChosen(undefined)}>
                 Back to the pitch
               </button>

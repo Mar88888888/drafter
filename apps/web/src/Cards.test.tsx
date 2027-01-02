@@ -74,6 +74,7 @@ describe('drafting a squad', () => {
     const cards = within(await screen.findByRole('group', { name: 'Cards for GK' }));
     expect(cards.getAllByRole('button')).toHaveLength(5);
     fireEvent.click(cards.getByRole('button', { name: 'max rating 83' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put it in your squad' }));
 
     await waitFor(() =>
       expect(fetch).toHaveBeenCalledWith('/api/rooms/abc/slots/0/card', {
@@ -82,6 +83,33 @@ describe('drafting a squad', () => {
         body: JSON.stringify({ card: 2 }),
       }),
     );
+  });
+
+  it('FTR-DRAFT-2-S15-T1 picks nothing until the selected card is confirmed', async () => {
+    await openRoom({ offered });
+    fireEvent.click(screen.getByRole('button', { name: 'Choose GK' }));
+    const cards = within(await screen.findByRole('group', { name: 'Cards for GK' }));
+
+    fireEvent.click(cards.getByRole('button', { name: 'max rating 83' }));
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fetch).not.toHaveBeenCalledWith('/api/rooms/abc/slots/0/card', expect.anything());
+    expect(screen.getByRole('button', { name: 'Choose GK' })).toBeDefined();
+  });
+
+  it('FTR-DRAFT-2-S15-T2 picks the card that was selected last', async () => {
+    await openRoom({ offered });
+    fireEvent.click(screen.getByRole('button', { name: 'Choose GK' }));
+    const cards = within(await screen.findByRole('group', { name: 'Cards for GK' }));
+
+    fireEvent.click(cards.getByRole('button', { name: 'max rating 81' }));
+    fireEvent.click(cards.getByRole('button', { name: 'max rating 84' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put it in your squad' }));
+
+    const picks = () =>
+      vi.mocked(fetch).mock.calls.filter(([path]) => path === '/api/rooms/abc/slots/0/card');
+    await waitFor(() => expect(picks()).toHaveLength(1));
+    expect(picks()[0]![1]!.body).toBe(JSON.stringify({ card: 3 }));
   });
 
   it('FTR-DRAFT-2-S8-T1 shows the picked card and offers no other', async () => {
