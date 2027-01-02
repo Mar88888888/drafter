@@ -1,4 +1,4 @@
-import { FORMATIONS, type DraftView, type SquadView } from '@drafter/domain';
+import { FORMATIONS, type Card, type DraftView, type SquadView } from '@drafter/domain';
 import { useState } from 'react';
 import { Pitch } from './art/Pitch.tsx';
 import { Stadium } from './art/Stadium.tsx';
@@ -41,6 +41,38 @@ const todosIn = (squad: SquadView, owned: boolean): Todo[] =>
 
 const same = (a: Todo | undefined, b: Todo) => a?.owned === b.owned && a.index === b.index;
 
+/** The five new cards for a swap. One is selected first, then confirmed. */
+function NewCards({
+  position,
+  cards,
+  onPick,
+}: {
+  position: string;
+  cards: readonly Card[];
+  onPick: (index: number) => void;
+}) {
+  const [selected, setSelected] = useState<number>();
+  return (
+    <>
+      <fieldset className="five">
+        <legend>New cards for {position}</legend>
+        {cards.map((card, index) => (
+          <button key={index} aria-pressed={index === selected} onClick={() => setSelected(index)}>
+            <Sticker card={card} big />
+          </button>
+        ))}
+      </fieldset>
+      {selected === undefined ? (
+        <p className="hint">Choose one. It replaces your card for good.</p>
+      ) : (
+        <button className="do" onClick={() => onPick(selected)}>
+          Put it in your squad
+        </button>
+      )}
+    </>
+  );
+}
+
 function Swap(props: SquadProps & { index: number }) {
   const { squad, owned, opponent, send, index, open, onOpen } = props;
   const swap = squad.swaps?.[index];
@@ -71,14 +103,11 @@ function Swap(props: SquadProps & { index: number }) {
   return (
     <div className={owned ? 'answer' : 'answer request'}>
       {owned ? (
-        <fieldset className="five">
-          <legend>New cards for {card.position}</legend>
-          {swap.cards!.map((other, choice) => (
-            <button key={choice} onClick={() => send(`${path}/card`, 'PUT', { card: choice })}>
-              <Sticker card={other} big />
-            </button>
-          ))}
-        </fieldset>
+        <NewCards
+          position={card.position}
+          cards={swap.cards!}
+          onPick={(choice) => send(`${path}/card`, 'PUT', { card: choice })}
+        />
       ) : (
         <>
           <Sticker card={card} big />
