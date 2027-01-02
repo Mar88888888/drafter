@@ -1,7 +1,7 @@
 id: FTR-DRAFT-5
 intent: INT-DRAFT
 title: "Swap a rule card with the other player's approval"
-status: implemented
+status: approved
 statements:
   - id: FTR-DRAFT-5-S1
     text: "The system must let a squad's owner ask to swap any of its rule cards, any number of times, once both squads have 11 rule cards."
@@ -93,6 +93,15 @@ statements:
         given: 'A swap request is waiting'
         when: 'The other player approves with one random card'
         then: 'A different card for that position replaces it at once'
+        verify:
+          - type: test
+  - id: FTR-DRAFT-5-S9
+    text: 'The system must not replace the swapped card with one of the five offered cards until the owner confirms it in a second step.'
+    test_cases:
+      - id: FTR-DRAFT-5-S9-T1
+        given: 'The other player approved with five cards'
+        when: 'The owner selects one of them and does not confirm'
+        then: 'The swapped card stays'
         verify:
           - type: test
 considerations:
