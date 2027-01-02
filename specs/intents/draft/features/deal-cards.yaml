@@ -1,7 +1,7 @@
 id: FTR-DRAFT-2
 intent: INT-DRAFT
 title: 'Deal five rule cards for a position'
-status: implemented
+status: approved
 statements:
   - id: FTR-DRAFT-2-S4
     text: 'The system must let the player who drafts a squad choose which empty position to fill next.'
@@ -114,6 +114,21 @@ statements:
           - type: test
           - type: model_check
             property: 'No generated card has a gender and a league of the other gender'
+  - id: FTR-DRAFT-2-S15
+    text: 'The system must not pick one of the five cards until the drafter confirms it in a second step.'
+    test_cases:
+      - id: FTR-DRAFT-2-S15-T1
+        given: 'Five cards are shown for a position'
+        when: 'The drafter selects one of them and does not confirm'
+        then: 'No card is picked and the position stays empty'
+        verify:
+          - type: test
+      - id: FTR-DRAFT-2-S15-T2
+        given: 'The drafter has selected one of the five cards'
+        when: 'They select another one and confirm'
+        then: 'The second card is picked'
+        verify:
+          - type: test
 considerations:
   - id: FTR-DRAFT-2-C1
     kind: decision
@@ -161,3 +176,6 @@ considerations:
   - id: FTR-DRAFT-2-C10
     kind: risk
     text: 'Some cards may match no player, for example a bronze card with a high minimum stat. A swap is the way out.'
+  - id: FTR-DRAFT-2-C11
+    kind: decision
+    text: 'A pick is final, so one wrong tap must not make it. The confirming button says whose squad the card goes to.'
