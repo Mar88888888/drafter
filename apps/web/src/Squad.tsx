@@ -1,20 +1,58 @@
 import type { Position, SlotView } from '@drafter/domain';
-import { useState } from 'react';
-import { describeCard } from './describeCard.ts';
+import { useEffect, useRef, useState } from 'react';
+import { Pitch } from './art/Pitch.tsx';
+import { Stadium } from './art/Stadium.tsx';
+import { EmptySlot, Sticker } from './art/Sticker.tsx';
+import { Name } from './Name.tsx';
 import { sendToRoom } from './sendToRoom.ts';
 
 interface Props {
   roomId: string;
-  label: string;
+  formation: string;
   positions: readonly Position[];
   /** Given for the squad this player drafts. */
   slots: readonly SlotView[] | undefined;
+  /** Whether the squad is the player's own. */
+  own: boolean;
+  opponent: string | null;
   onChanged: () => void;
 }
 
-export function Squad({ roomId, label, positions, slots, onChanged }: Props) {
+const NAMES: Record<Position, string> = {
+  GK: 'goalkeeper',
+  RB: 'right back',
+  CB: 'centre back',
+  LB: 'left back',
+  CDM: 'defensive midfielder',
+  CM: 'centre midfielder',
+  CAM: 'attacking midfielder',
+  RM: 'right midfielder',
+  LM: 'left midfielder',
+  RW: 'right winger',
+  LW: 'left winger',
+  ST: 'striker',
+};
+
+export function Squad({ roomId, formation, positions, slots, own, opponent, onChanged }: Props) {
   const [chosen, setChosen] = useState<number>();
+  const [preview, setPreview] = useState<number>();
   const [failed, setFailed] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const packet = useRef<HTMLElement>(null);
+
+  const offered = chosen === undefined ? undefined : slots?.[chosen]?.offered;
+  const open = offered !== undefined;
+  const left = slots?.filter(({ card }) => !card).length;
+  const label = `${own ? 'Your' : `${opponent}'s`} formation: ${formation}`;
+  const whose = own ? 'your' : `${opponent}'s`;
+
+  // The cards come up away from the button that asked for them, so take the keyboard there and back.
+  useEffect(() => {
+    if (!open) return;
+    packet.current?.focus({ preventScroll: true });
+    const pitch = stage.current;
+    return () => pitch?.querySelector<HTMLElement>('li button')?.focus({ preventScroll: true });
+  }, [open, chosen]);
 
   async function send(path: string, method: string, body?: object) {
     setFailed(false);
@@ -24,46 +62,135 @@ export function Squad({ roomId, label, positions, slots, onChanged }: Props) {
 
   function choose(index: number) {
     setChosen(index);
+    setPreview(undefined);
     void send(`slots/${index}/cards`, 'POST');
   }
 
-  const offered = chosen === undefined ? undefined : slots?.[chosen]?.offered;
-
   return (
-    <>
-      <h2>{label}</h2>
-      <ul aria-label={label}>
-        {positions.map((position, index) => {
-          const card = slots?.[index]?.card;
-          return (
-            <li key={index}>
-              {card ? (
+    <div className={own ? 'drafting own-squad' : 'drafting'} ref={stage}>
+      <Stadium own={own} sign={own ? 'Your squad' : `${opponent}'s squad`}>
+        <header className="sign">
+          <h2>
+            {own ? (
+              'Your squad'
+            ) : (
+              <>
+                <Name>{opponent}</Name>'s squad
+              </>
+            )}{' '}
+            <span>{formation}</span>
+          </h2>
+          {left !== undefined && <p>{left === 0 ? 'Full' : `${left} of 11 still empty`}</p>}
+        </header>
+        <Pitch label={label} positions={positions}>
+          {(position, index) => {
+            const card = slots?.[index]?.card;
+            if (card) {
+              return (
                 <>
-                  {position}: <span>{describeCard(card)}</span>
+                  <span className="sr-only">{position}: </span>
+                  <Sticker card={card} />
                 </>
-              ) : slots ? (
-                <button onClick={() => choose(index)}>Choose {position}</button>
-              ) : (
-                position
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {offered && (
-        <fieldset>
-          <legend>Cards for {positions[chosen!]}</legend>
-          {offered.map((card, index) => (
-            <button
-              key={index}
-              onClick={() => void send(`slots/${chosen}/card`, 'PUT', { card: index })}
-            >
-              {describeCard(card)}
-            </button>
-          ))}
-        </fieldset>
+              );
+            }
+            const empty = <EmptySlot number={index + 1} label={position} />;
+            if (!slots) {
+              return (
+                <>
+                  <span className="sr-only">{position}</span>
+                  {empty}
+                </>
+              );
+            }
+            const tried =
+              index === chosen && preview !== undefined ? offered?.[preview] : undefined;
+            return (
+              <button
+                className={index === chosen ? 'slot now' : 'slot'}
+                aria-label={`Choose ${position}`}
+                onClick={() => choose(index)}
+              >
+                {tried ? <Sticker card={tried} /> : empty}
+              </button>
+            );
+          }}
+        </Pitch>
+      </Stadium>
+
+      {slots && (
+        <section
+          className={open ? 'packet open' : 'packet'}
+          ref={packet}
+          tabIndex={-1}
+          aria-label="Rule cards"
+        >
+          {offered ? (
+            <>
+              <h3>
+                {own ? (
+                  `Who is your ${NAMES[positions[chosen!]!]}?`
+                ) : (
+                  <>
+                    Which one gets stuck on <Name>{opponent}</Name>?
+                  </>
+                )}
+              </h3>
+              <fieldset className="five">
+                <legend className="sr-only">Cards for {positions[chosen!]}</legend>
+                {offered.map((card, index) => (
+                  <button
+                    key={index}
+                    onClick={() => void send(`slots/${chosen}/card`, 'PUT', { card: index })}
+                    onPointerEnter={() => setPreview(index)}
+                    onPointerLeave={() => setPreview(undefined)}
+                    onFocus={() => setPreview(index)}
+                    onBlur={() => setPreview(undefined)}
+                  >
+                    <Sticker card={card} big />
+                  </button>
+                ))}
+              </fieldset>
+              <p>
+                Tap one and it's {whose} {NAMES[positions[chosen!]!]}. You can't change it later.
+              </p>
+              <button className="back" onClick={() => setChosen(undefined)}>
+                Back to the pitch
+              </button>
+            </>
+          ) : left === 0 ? (
+            <>
+              <h3>
+                {own ? (
+                  'Your squad is full.'
+                ) : (
+                  <>
+                    <Name>{opponent}</Name>'s squad is full.
+                  </>
+                )}
+              </h3>
+              <p>You both see both squads as soon as {opponent} is done too.</p>
+            </>
+          ) : (
+            <>
+              <h3>
+                {own ? (
+                  'Fill your squad'
+                ) : (
+                  <>
+                    Fill <Name>{opponent}</Name>'s squad
+                  </>
+                )}
+              </h3>
+              <p>
+                Pick an empty place on the pitch. You get five rule cards for it, and one of them
+                sticks.
+              </p>
+              {!own && <p>{opponent} is in charge of yours. You see it when you're both done.</p>}
+            </>
+          )}
+          {failed && <p role="alert">That did not work. Try again.</p>}
+        </section>
       )}
-      {failed && <p role="alert">That did not work. Try again.</p>}
-    </>
+    </div>
   );
 }

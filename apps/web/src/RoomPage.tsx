@@ -25,7 +25,6 @@ async function fetchRoom(roomId: string): Promise<State | undefined> {
 
 export function RoomPage({ roomId }: { roomId: string }) {
   const [room, setRoom] = useState<State>({ status: 'loading' });
-  const link = `${window.location.origin}/rooms/${roomId}`;
 
   const load = useCallback(
     () =>
@@ -59,58 +58,82 @@ export function RoomPage({ roomId }: { roomId: string }) {
     case 'loading':
       return null;
     case 'gone':
-      return <p>Room not found or expired</p>;
+      return <Dead>Room not found or expired</Dead>;
     case 'full':
-      return <p>Room is full</p>;
+      return <Dead>Room is full</Dead>;
     case 'open':
       return (
         <JoinRoom roomId={roomId} onJoined={load} onRefused={(status) => setRoom({ status })} />
       );
     case 'player':
-      return (
-        <>
-          <p>
-            Send this link to your friend: <a href={link}>{link}</a>
-          </p>
-          <p>
-            {room.opponent === null ? 'Waiting for your opponent.' : `Opponent: ${room.opponent}`}
-          </p>
-          {room.opponentOffline && <p>Your opponent is offline.</p>}
-          <Lobby roomId={roomId} room={room} onChanged={load} />
-          {room.tasks?.own && (
-            <Tasks
-              roomId={roomId}
-              own={room.tasks.own}
-              scoreFinal={!!room.score?.final}
-              onChanged={load}
-            />
-          )}
-          {room.tasks?.opponent && (
-            <OpponentTasks tasks={room.tasks.opponent} opponent={room.opponent} />
-          )}
-          {room.result && <Result result={room.result} opponent={room.opponent} />}
-          {room.score && (
-            <Score roomId={roomId} score={room.score} opponent={room.opponent} onChanged={load} />
-          )}
-          {room.draft?.completed ? (
-            <CompletedDraft
-              roomId={roomId}
-              completed={room.draft.completed}
-              opponent={room.opponent}
-              onChanged={load}
-            />
-          ) : (
-            room.draft && (
-              <Formations
-                roomId={roomId}
-                draft={room.draft}
-                mode={room.mode}
-                opponent={room.opponent}
-                onChanged={load}
-              />
-            )
-          )}
-        </>
-      );
+      return <PlayerRoom {...{ roomId, room, load }} />;
   }
+}
+
+/** A link that leads nowhere for this person. */
+function Dead({ children }: { children: string }) {
+  return (
+    <section className="dead">
+      <p>{children}</p>
+      <a href="/">Create a new room</a>
+    </section>
+  );
+}
+
+interface PlayerRoomProps {
+  roomId: string;
+  room: Extract<RoomView, { status: 'player' }>;
+  load: () => void;
+}
+
+function PlayerRoom({ roomId, room, load }: PlayerRoomProps) {
+  const { opponent, draft, score, tasks, result } = room;
+  const link = `${window.location.origin}/rooms/${roomId}`;
+  // You need your squad until the match is played, and the score after that.
+  const played = !!(score?.final ?? score?.entered);
+
+  const squads = draft?.completed && (
+    <CompletedDraft
+      key="squads"
+      roomId={roomId}
+      completed={draft.completed}
+      opponent={opponent}
+      onChanged={load}
+    />
+  );
+  const match = (
+    <div className="match" key="match">
+      {tasks?.own && (
+        <Tasks roomId={roomId} own={tasks.own} scoreFinal={!!score?.final} onChanged={load} />
+      )}
+      {tasks?.opponent && <OpponentTasks tasks={tasks.opponent} opponent={opponent} />}
+      {score && <Score roomId={roomId} score={score} opponent={opponent} onChanged={load} />}
+    </div>
+  );
+  const matchFirst = played || (tasks?.own && tasks.own.kept === null);
+
+  return (
+    <>
+      <div className="room-bar">
+        <p>{opponent === null ? 'Waiting for your opponent.' : `Opponent: ${opponent}`}</p>
+        {room.opponentOffline && <p className="offline">Your opponent is offline.</p>}
+      </div>
+      <p className={opponent === null ? 'invite' : 'invite small'}>
+        {opponent === null ? 'Send this link to your friend: ' : 'Link to this room: '}
+        <a href={link}>{link}</a>
+      </p>
+      <Lobby roomId={roomId} room={room} onChanged={load} />
+      {result && <Result result={result} opponent={opponent} />}
+      {matchFirst ? [match, squads] : [squads, match]}
+      {draft && !draft.completed && (
+        <Formations
+          roomId={roomId}
+          draft={draft}
+          mode={room.mode}
+          opponent={opponent}
+          onChanged={load}
+        />
+      )}
+    </>
+  );
 }

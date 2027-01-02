@@ -261,6 +261,12 @@ importers:
       '@drafter/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@fontsource/asap-condensed':
+        specifier: ^6.0.3
+        version: 6.0.3
+      '@fontsource/dela-gothic-one':
+        specifier: ^6.0.1
+        version: 6.0.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -885,6 +891,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/asap-condensed@6.0.3':
+    resolution: {integrity: sha512-V8dcLCqIG45Pe2QOZHAkkWpCc9y4Q4aRI0VX8psMBPoEVUtBn+oGHEJqCN0qW3UhCcbdr6D05EvLxnK+sbKKOg==}
+
+  '@fontsource/dela-gothic-one@6.0.1':
+    resolution: {integrity: sha512-Fgap1Rv8BnA3q72QF6Fy31hkVycvHC8Sh73jT19ODdH+G9nS5maCwwQWgkvqdSvoB+dkjU4vBeeyW5GVzCmNdQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2897,6 +2909,10 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource/asap-condensed@6.0.3': {}
+
+  '@fontsource/dela-gothic-one@6.0.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

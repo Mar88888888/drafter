@@ -1,4 +1,6 @@
 import type { PlayerResult, ResultView } from '@drafter/domain';
+import { PlayerSticker } from './art/Sticker.tsx';
+import { Name } from './Name.tsx';
 
 interface Props {
   result: ResultView;
@@ -16,19 +18,39 @@ function describe({ scored, task, shootout }: PlayerResult): string {
 }
 
 export function Result({ result: { own, opponent: other, winner }, opponent }: Props) {
+  /** The winner has both arms up, and the loser is stuck on upside down. */
+  const pose = (side: 'own' | 'opponent') =>
+    winner === null ? 'plain' : winner === side ? 'throw' : 'flip';
+
   return (
-    <>
-      <h2>Result</h2>
-      <p>You: {describe(own)}</p>
-      <p>
-        {opponent}: {describe(other)}
+    <section className={`result ${winner ?? 'draw'}`}>
+      <h2 className="sr-only">Result</h2>
+      <p className="verdict">
+        {winner === null ? (
+          "It's a draw."
+        ) : winner === 'own' ? (
+          'You win!'
+        ) : (
+          <>
+            <Name>{opponent}</Name> wins!
+          </>
+        )}
       </p>
-      <p>
+      <p className="sr-only">
         Total: You {own.total}–{other.total} {opponent}
       </p>
-      <p>
-        {winner === null ? "It's a draw." : winner === 'own' ? 'You win!' : `${opponent} wins!`}
-      </p>
-    </>
+      <div className="half own">
+        <PlayerSticker name="You" seed={4} paper="#7ed957" pose={pose('own')} />
+        <b aria-hidden="true">{own.total}</b>
+        <p>You: {describe(own)}</p>
+      </div>
+      <div className="half theirs">
+        <PlayerSticker name={opponent ?? ''} seed={3} paper="#ff6b3d" pose={pose('opponent')} />
+        <b aria-hidden="true">{other.total}</b>
+        <p>
+          {opponent}: {describe(other)}
+        </p>
+      </div>
+    </section>
   );
 }
