@@ -1,4 +1,5 @@
 import { INVALID_NICKNAME, NicknameForm, postNickname } from './NicknameForm.tsx';
+import { Welcome } from './Welcome.tsx';
 import { saveToken } from './token.ts';
 
 export function CreateRoom({ onCreated }: { onCreated: (roomId: string) => void }) {
@@ -12,10 +13,12 @@ export function CreateRoom({ onCreated }: { onCreated: (roomId: string) => void 
   }
 
   return (
-    <NicknameForm
-      button="Create room"
-      onSubmit={create}
-      failure="The room could not be created. Try again."
-    />
+    <Welcome title="Pick rules. Ruin a friend's squad. Play the match.">
+      <NicknameForm
+        button="Create room"
+        onSubmit={create}
+        failure="The room could not be created. Try again."
+      />
+    </Welcome>
   );
 }

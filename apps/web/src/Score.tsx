@@ -53,30 +53,33 @@ export function Score({ roomId, score: { final, entered }, opponent, onChanged }
   );
 
   return (
-    <>
+    <section className="panel score">
       <h2>Score</h2>
-      {final && <p>Final score: {describe(final)}</p>}
+      {final && <p className="big-line">Final score: {describe(final)}</p>}
       {entered &&
         (entered.byYou ? (
-          <p>
+          <p className="big-line">
             Waiting for {opponent} to confirm: {describe(entered.score)}
           </p>
         ) : (
           <>
-            <p>
+            <p className="big-line">
               {opponent} {final ? 'suggests a correction' : 'entered'}: {describe(entered.score)}
             </p>
-            <button onClick={() => void send('score/confirmation', 'POST', entered.score)}>
+            <button
+              className="do"
+              onClick={() => void send('score/confirmation', 'POST', entered.score)}
+            >
               Confirm score
             </button>
           </>
         ))}
-      <fieldset>
+      <fieldset className="goals">
         <legend>After extra time, without a shoot-out</legend>
         {goals('Your goals', own, setOwn)}
         {goals(`${opponent}'s goals`, other, setOther)}
         {level && (
-          <label>
+          <label className="shoot-out">
             Penalty shoot-out
             <select value={shootout} onChange={(event) => setShootout(event.target.value)}>
               <option value="">None</option>
@@ -85,11 +88,15 @@ export function Score({ roomId, score: { final, entered }, opponent, onChanged }
             </select>
           </label>
         )}
-        <button disabled={!complete} onClick={enter}>
+        <button
+          className={entered && !entered.byYou ? 'do second' : 'do'}
+          disabled={!complete}
+          onClick={enter}
+        >
           {final ? 'Suggest a correction' : entered ? 'Enter a different score' : 'Enter score'}
         </button>
       </fieldset>
       {failed && <p role="alert">That did not work. Try again.</p>}
-    </>
+    </section>
   );
 }

@@ -1,0 +1,1097 @@
+:root {
+  --ink: #23123a;
+  --his: #ff7fa8;
+  --mine: #19b5c4;
+  --yellow: #ffe14d;
+  --display: 'Dela Gothic One', sans-serif;
+  --text: 'Asap Condensed', 'Arial Narrow', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--mine);
+  color: var(--ink);
+  font: 500 18px/1.3 var(--text);
+}
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+ul {
+  list-style: none;
+}
+h1,
+h2,
+h3,
+legend,
+b {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button,
+label {
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[role='alert'] {
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  padding: 10px 14px;
+  font-weight: 700;
+}
+/* A message that isn't inside a panel must not hide under the pitch. */
+.app > [role='alert'],
+.squads > [role='alert'] {
+  position: fixed;
+  z-index: 90;
+  top: 12px;
+  left: 50%;
+  translate: -50%;
+}
+
+/* The bar at the top */
+.app {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.app > h1,
+.room-bar {
+  background: var(--ink);
+  color: #fff;
+  padding: 11px 14px;
+}
+.app > h1 {
+  font-size: 20px;
+}
+.app > h1:has(~ .room-bar) {
+  position: absolute;
+  z-index: 1;
+}
+.room-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 43px;
+  padding-left: 120px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* Whatever the page is about fills the screen. */
+.lobby,
+.drafting,
+.formations,
+.dead,
+.match:last-of-type {
+  flex: 1;
+}
+.offline {
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 1px 9px;
+}
+.invite {
+  background: var(--yellow);
+  border-bottom: 4px solid var(--ink);
+  padding: 14px;
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.invite a {
+  user-select: all;
+}
+.invite.small {
+  order: 9;
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.note {
+  font-weight: 700;
+}
+.app > .note {
+  background: #fff;
+  padding: 12px 14px;
+}
+
+/* A rule card as a sticker */
+.sticker {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 200 / 270;
+  container-type: inline-size;
+  filter: drop-shadow(2px 4px 0 #23123a66);
+}
+.sticker.empty {
+  filter: none;
+}
+.sticker > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.sticker-paper {
+  fill: var(--paper, #fff);
+}
+.mark-number,
+.slot-number {
+  font-family: var(--display);
+  fill: var(--ink);
+}
+.mark-number {
+  letter-spacing: -0.05em;
+}
+.mark-unit,
+.mark-league,
+.slot-position {
+  font-family: var(--text);
+  font-weight: 700;
+  fill: var(--ink);
+}
+.mark-league {
+  fill: #fff;
+}
+.sticker-text {
+  position: absolute;
+  inset: 62.5% 5% 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--text);
+  font-weight: 700;
+  font-size: 15cqw;
+  line-height: 0.95;
+  color: var(--ink);
+}
+.sticker-text.tight {
+  font-size: 12.8cqw;
+  line-height: 0.92;
+}
+.sticker-text.name {
+  font-family: var(--display);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.sticker-text.name.tight {
+  font-size: 8.2cqw;
+  line-height: 1.1;
+}
+.sticker.empty path {
+  fill: #ffd3e0;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-dasharray: 15 11;
+}
+.own .sticker.empty path {
+  fill: #c5f0f3;
+}
+.slot:hover .sticker.empty path {
+  fill: #fff;
+}
+.now .sticker.empty path {
+  fill: #fff;
+  stroke-width: 10;
+  stroke-dasharray: none;
+}
+
+/* The stadium, and the pitch as a grid of lines */
+.stadium {
+  position: relative;
+  overflow: hidden;
+  background: var(--his);
+}
+.stadium.own {
+  background: var(--mine);
+}
+.stadium > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sign {
+  position: relative;
+  background: var(--his);
+  border-bottom: 4px solid var(--ink);
+  padding: 11px 14px 9px;
+}
+.own > .sign {
+  background: var(--mine);
+}
+.sign h2 {
+  font-size: 20px;
+}
+.sign h2 span {
+  white-space: nowrap;
+}
+.pitch {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--lines), minmax(0, 1fr));
+  height: calc(var(--lines) * 108px + 34px);
+  padding: 22px 4px 6px;
+}
+.pitch > li {
+  grid-column: 1;
+  position: relative;
+  left: calc(var(--across) * 46%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.pitch > li > * {
+  pointer-events: auto;
+}
+.pitch > li > .sticker,
+.slot {
+  width: var(--card, clamp(66px, 19.4vw, 96px));
+  flex: none;
+}
+.slot .sticker:not(.empty) {
+  --paper: var(--yellow);
+  rotate: -6deg;
+  scale: 1.1;
+  filter: drop-shadow(6px 11px 0 #23123a77);
+}
+
+/* What you choose from */
+.packet {
+  background: var(--mine);
+  padding: 18px 14px 22px;
+}
+.own-squad .packet {
+  background: var(--yellow);
+}
+.packet:focus {
+  outline: 0;
+}
+.packet h3 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+.packet p + p {
+  margin-top: 8px;
+}
+.five {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 8px;
+}
+.five > button {
+  width: calc(33.33% - 6px);
+}
+.five > button:hover .sticker,
+.five > button:focus-visible .sticker {
+  --paper: var(--yellow);
+  rotate: -5deg;
+  scale: 1.06;
+  filter: drop-shadow(6px 11px 0 #23123a77);
+}
+.five > button:hover,
+.five > button:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+.own-squad .five .sticker,
+.own-squad .slot .sticker:not(.empty) {
+  --paper: #fff;
+}
+.own-squad .five > button:hover .sticker,
+.own-squad .five > button:focus-visible .sticker {
+  --paper: var(--his);
+}
+.back {
+  display: block;
+  margin: 8px auto 0;
+  padding: 8px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Buttons that do something for good */
+.do {
+  background: var(--ink);
+  color: #fff;
+  font: 400 19px/1.15 var(--display);
+  padding: 16px 20px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.do.second,
+.do.refuse {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.do:hover:enabled {
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.do:disabled {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink);
+  cursor: default;
+  opacity: 0.75;
+}
+
+/* Before the draft */
+.lobby {
+  display: grid;
+}
+.lobby .stadium {
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+}
+.face-off {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 34px 14px 20px;
+  font: 400 34px/1 var(--display);
+}
+.face-off .sticker {
+  width: min(37vw, 230px);
+}
+.face-off .sticker:first-child {
+  rotate: -5deg;
+}
+.face-off .sticker:last-child {
+  rotate: 4deg;
+}
+.faded svg g {
+  opacity: 0.25;
+}
+.settings {
+  border-top: 4px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.settings legend {
+  font-size: 22px;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.settings h2 {
+  font-size: 25px;
+}
+.settings h2 + p {
+  margin-top: -14px;
+}
+.settings fieldset p {
+  margin-top: 10px;
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice label {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  padding: 12px 14px;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.choice label:has(:checked) {
+  background: var(--yellow);
+}
+.choice label:has(:focus-visible) {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+.choice input {
+  accent-color: var(--ink);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  outline: 0;
+}
+.nickname {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nickname label {
+  font-weight: 700;
+  font-size: 20px;
+}
+.nickname input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  padding: 13px;
+  font: 400 21px/1.2 var(--display);
+}
+.dead {
+  display: grid;
+  place-content: center;
+  gap: 18px;
+  padding: 60px 20px;
+  background: var(--his);
+  text-align: center;
+  font-size: 20px;
+}
+.dead p {
+  font: 400 clamp(32px, 6vw, 70px) / 1.05 var(--display);
+}
+
+/* Panels: formations, tasks and the score */
+.panel {
+  padding: 22px 14px 26px;
+  background: #fff;
+}
+.panel h2 {
+  font-size: 24px;
+  margin-bottom: 14px;
+}
+.panel p + p,
+.panel .buttons {
+  margin-top: 12px;
+}
+.formations {
+  text-align: center;
+  background: var(--mine);
+}
+.shapes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.shapes button,
+.shapes figure {
+  margin: 0;
+  text-align: center;
+  width: calc(50% - 6px);
+  background: #fff;
+  border: 3px solid var(--ink);
+  padding: 10px 10px 13px;
+  font: 400 19px/1.1 var(--display);
+}
+.shapes figcaption span {
+  display: block;
+}
+.shapes svg {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  margin-bottom: 9px;
+}
+.shapes path,
+.shapes .middle {
+  fill: none;
+  stroke: var(--mine);
+  stroke-width: 3;
+}
+.shapes circle {
+  fill: var(--ink);
+}
+.shapes button:hover {
+  background: var(--yellow);
+}
+.shapes button:hover :is(path, .middle) {
+  stroke: #fff;
+}
+.match {
+  display: grid;
+  align-content: start;
+}
+.tasks.choosing {
+  background: var(--yellow);
+}
+.tasks.theirs {
+  background: var(--his);
+}
+.tasks.theirs li {
+  padding: 9px 0;
+  border-top: 2px solid var(--ink);
+}
+.tasks.theirs ul {
+  margin: 12px 0;
+}
+.tasks .kept {
+  font-weight: 700;
+}
+.task-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.task {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  background: #fff;
+  border: 4px solid var(--ink);
+  padding: 18px;
+  filter: drop-shadow(3px 5px 0 #23123a66);
+}
+.task.hard {
+  background: var(--ink);
+  color: #fff;
+}
+.task b {
+  font-size: 46px;
+}
+.task span {
+  flex: 1;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.task i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 20px;
+}
+.task:hover,
+.task:focus-visible {
+  rotate: -1.5deg;
+}
+.task-text,
+.big-line {
+  font: 400 21px/1.25 var(--display);
+  overflow-wrap: anywhere;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.buttons .do {
+  flex: 1 1 auto;
+}
+.score {
+  background: var(--mine);
+}
+.score > .do {
+  width: 100%;
+  margin-top: 14px;
+}
+.goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.goals legend {
+  font: 500 18px/1.3 var(--text);
+  margin-bottom: 10px;
+  padding: 0;
+}
+.big-line ~ .goals {
+  margin-top: 26px;
+}
+.goals label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.goals input,
+.goals select {
+  width: 100%;
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  text-align: center;
+  font: 400 64px/1 var(--display);
+  padding: 8px 4px 12px;
+}
+.goals input {
+  appearance: textfield;
+}
+.goals input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.goals select {
+  font: 700 20px/1.2 var(--text);
+  padding: 13px;
+  text-align: left;
+}
+.goals .shoot-out,
+.goals .do {
+  grid-column: 1 / -1;
+}
+
+/* Both squads */
+.squads {
+  display: grid;
+  min-width: 0;
+}
+.full .pitch {
+  height: calc(var(--lines) * 142px + 30px);
+}
+.position {
+  font: 700 14px/1 var(--text);
+  background: var(--ink);
+  color: #fff;
+  padding: 3px 9px;
+  margin-top: -9px;
+  z-index: 1;
+}
+.tag {
+  max-width: 92px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  margin-top: 3px;
+  padding: 3px 7px;
+  font: 700 14px/1.1 var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+button.tag {
+  position: relative;
+  min-height: 26px;
+}
+/* A bigger area to tap than the eye sees */
+button.tag::after {
+  content: '';
+  position: absolute;
+  inset: -5px -8px;
+}
+button.tag:hover,
+.tag.todo {
+  background: var(--yellow);
+}
+p.tag {
+  background: var(--ink);
+  color: #fff;
+}
+.pitch > li:has(.answer) {
+  z-index: 40 !important;
+}
+.answer {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  max-height: 70dvh;
+  overflow: auto;
+  background: var(--yellow);
+  border-top: 5px solid var(--ink);
+  padding: 16px 14px 20px;
+}
+.answer legend {
+  float: left;
+  width: 100%;
+  font-size: 21px;
+  text-align: center;
+  padding: 0 0 6px;
+}
+.answer .five .sticker {
+  --paper: #fff;
+}
+.answer .five > button:is(:hover, :focus-visible) .sticker {
+  --paper: var(--his);
+}
+.request {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.request > .sticker {
+  width: 124px;
+  flex: none;
+}
+.request > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.request p {
+  font-weight: 700;
+  font-size: 19px;
+}
+.request .do {
+  font-size: 15px;
+  padding: 12px;
+}
+.answering {
+  padding-bottom: 300px;
+  background: var(--yellow);
+}
+
+/* The result */
+.result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 4px solid var(--ink);
+}
+.verdict {
+  grid-column: 1 / -1;
+  background: var(--yellow);
+  border-bottom: 4px solid var(--ink);
+  padding: 16px 14px;
+  text-align: center;
+  font: 400 clamp(36px, 8.4vw, 116px) / 1 var(--display);
+  overflow-wrap: anywhere;
+}
+.half {
+  background: var(--his);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 12px;
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.half.own {
+  background: var(--mine);
+  border-right: 4px solid var(--ink);
+}
+.half .sticker {
+  width: min(34vw, 190px);
+}
+.half b {
+  font-size: clamp(84px, 24vw, 230px);
+  line-height: 0.9;
+}
+.half p {
+  margin-top: auto;
+}
+
+@media (max-width: 899px) {
+  /* The cards come up over the pitch, within reach of a thumb */
+  .packet.open {
+    position: fixed;
+    z-index: 50;
+    inset: auto 0 0;
+    max-height: 88dvh;
+    overflow: auto;
+    border-top: 5px solid var(--ink);
+    text-align: center;
+    padding: 16px 10px 12px;
+  }
+  .packet.open h3 {
+    margin-bottom: 14px;
+  }
+  .packet.open fieldset + p {
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    font-size: 21px;
+  }
+  .app > h1,
+  .room-bar {
+    padding: 13px 30px;
+  }
+  .room-bar {
+    min-height: 55px;
+    padding-left: 180px;
+  }
+  .app > h1 {
+    font-size: 24px;
+  }
+  .invite,
+  .app > .note {
+    padding: 15px 30px;
+    font-size: 24px;
+  }
+  .invite.small,
+  .app > .note {
+    font-size: 19px;
+  }
+  .lobby,
+  .drafting {
+    display: grid;
+    grid-template-columns: 57fr 43fr;
+    min-height: max(calc(100dvh - 55px), 680px);
+  }
+  .note + .drafting {
+    min-height: max(calc(100dvh - 110px), 660px);
+  }
+  .formations h2,
+  .tasks.choosing h2 {
+    font-size: 40px;
+    margin-bottom: 22px;
+  }
+  .drafting .stadium,
+  .lobby .stadium {
+    border-right: 4px solid var(--ink);
+  }
+  .drafting:not(:has(.packet)) {
+    grid-template-columns: 1fr;
+  }
+  .drafting .stadium {
+    --card: clamp(82px, min(8.2vw, 13.4dvh), 136px);
+  }
+  .drafting .pitch {
+    position: absolute;
+    inset: 0 3%;
+    height: auto;
+    padding: 20px 0 10px;
+  }
+  .pitch > li {
+    left: calc(var(--across) * 42%);
+  }
+  .sign {
+    position: absolute;
+    z-index: 9;
+    left: 0;
+    bottom: 0;
+    max-width: 36%;
+    border: solid var(--ink);
+    border-width: 4px 4px 0 0;
+    padding: 18px 26px 14px;
+  }
+  .sign h2 {
+    font-size: clamp(18px, 1.6vw, 28px);
+  }
+  .sign h2 span {
+    display: block;
+  }
+  .packet {
+    padding: 30px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .packet h3 {
+    font-size: clamp(26px, 2.6vw, 40px);
+    margin-bottom: 20px;
+  }
+  .settings {
+    border: 0;
+    gap: 34px;
+  }
+  .settings legend,
+  .settings h2 {
+    font-size: 32px;
+  }
+  .settings h2 + p {
+    margin-top: -22px;
+  }
+  .choice label {
+    flex: 0 1 auto;
+    font-size: 22px;
+    padding: 14px 20px;
+  }
+  .five {
+    gap: 18px 20px;
+    margin-bottom: 22px;
+  }
+  .five > button {
+    width: min(29%, 21dvh);
+  }
+  .do {
+    font-size: 25px;
+    padding: 20px 28px;
+  }
+  .face-off {
+    gap: 30px;
+    font-size: 60px;
+    padding: 60px 20px 20px;
+  }
+  .panel {
+    padding: 44px 50px 50px;
+  }
+  .match h2 {
+    font-size: 31px;
+    margin-bottom: 22px;
+  }
+  .formations {
+    align-content: center;
+  }
+  .shapes {
+    gap: 20px;
+    flex-wrap: nowrap;
+    margin-bottom: 26px;
+  }
+  .shapes button,
+  .shapes figure {
+    width: 210px;
+    font-size: 24px;
+    padding: 16px 14px 18px;
+  }
+  .shapes svg {
+    max-height: 230px;
+  }
+  .match {
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    align-content: stretch;
+    border-top: 4px solid var(--ink);
+  }
+  .tasks.choosing {
+    grid-column: 1 / -1;
+  }
+  .task {
+    padding: 30px;
+  }
+  .task b {
+    font-size: 84px;
+  }
+  .task span {
+    font-size: 30px;
+  }
+  .task i {
+    font-size: 25px;
+  }
+  .task-text,
+  .big-line {
+    font-size: 28px;
+  }
+  .goals input {
+    font-size: 100px;
+  }
+  .squads {
+    grid-template-columns: 1fr 1fr;
+  }
+  .squads .stadium + .stadium {
+    border-left: 4px solid var(--ink);
+  }
+  .full {
+    --card: clamp(82px, 7.2vw, 124px);
+    display: flex;
+    flex-direction: column;
+  }
+  .full .pitch {
+    flex: 1;
+    height: auto;
+    min-height: max(calc(100dvh - 55px), calc(var(--lines) * (var(--card) * 1.35 + 40px) + 34px));
+    padding: 20px 0 14px;
+  }
+  .full .sign {
+    max-width: 37%;
+  }
+  .answer {
+    padding: 22px 30px 26px;
+  }
+  .answer .five {
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+  .answer .five > button {
+    width: min(15vw, 24dvh);
+  }
+  .answer legend {
+    float: none;
+    font-size: 30px;
+    padding-bottom: 14px;
+  }
+  .request > .sticker {
+    width: 170px;
+  }
+  .request {
+    gap: 34px;
+  }
+  .request > div {
+    flex-flow: row wrap;
+    gap: 14px;
+  }
+  .request p {
+    width: 100%;
+    font-size: 28px;
+  }
+  .request .do {
+    font-size: 20px;
+    padding: 17px 24px;
+  }
+  .half {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-items: center;
+    align-items: center;
+    padding: 30px 50px;
+  }
+  .half p {
+    grid-column: 1 / -1;
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .five .sticker,
+  .task {
+    transition:
+      rotate 0.14s cubic-bezier(0.2, 1.7, 0.5, 1),
+      scale 0.14s cubic-bezier(0.2, 1.7, 0.5, 1);
+  }
+  .drafting .pitch > li > .sticker {
+    animation: slap 0.24s cubic-bezier(0.2, 1.6, 0.5, 1);
+  }
+  @keyframes slap {
+    from {
+      scale: 1.7;
+      rotate: 12deg;
+    }
+  }
+}

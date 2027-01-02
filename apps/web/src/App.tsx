@@ -19,7 +19,7 @@ export function App() {
   }
 
   return (
-    <main>
+    <main className="app">
       <h1>Drafter</h1>
       {roomId ? <RoomPage key={roomId} roomId={roomId} /> : <CreateRoom onCreated={open} />}
     </main>

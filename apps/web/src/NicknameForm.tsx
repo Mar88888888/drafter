@@ -29,11 +29,11 @@ export function NicknameForm({ button, onSubmit, failure }: Props) {
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form className="nickname" onSubmit={(event) => void submit(event)}>
       <label>
         Nickname <input value={nickname} onChange={(event) => setNickname(event.target.value)} />
       </label>
-      <button type="submit" disabled={sending}>
+      <button className="do" type="submit" disabled={sending}>
         {button}
       </button>
       {error && <p role="alert">{error}</p>}
